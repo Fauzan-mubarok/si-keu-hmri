@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI-KEU HMRI 2026-2027 | Transparansi & Manajemen Keuangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            hmriBlue: '#084B9A',
+            hmriBlueDark: '#063773',
+            hmriBlueLight: '#EFF6FF',
+            hmriOrange: '#F5820D',
+            hmriOrangeDark: '#D96E05',
+            hmriGray: '#5C636A',
+            hmriSlate: '#1E293B',
+            hmriCanvas: '#F8FAFC'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      font-feature-settings: "tnum" on, "lnum" on;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.18s; }
+    .delay-4 { animation-delay: 0.24s; }
+
+    @keyframes slowGearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-watermark {
+      animation: slowGearSpin 48s linear infinite;
+      transform-origin: center;
+    }
+
+    .exec-card {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .exec-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(8, 75, 154, 0.14);
+    }
+
+    .tab-btn {
+      position: relative;
+      transition: all 0.22s ease;
+    }
+    .tab-active {
+      background-color: #084B9A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(8, 75, 154, 0.25);
+    }
+    .tab-inactive {
+      color: #5C636A;
+    }
+    .tab-inactive:hover {
+      background-color: #E2E8F0;
+      color: #084B9A;
+    }
+
+    .view-section {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @media print {
+      .no-print, header, footer { display: none !important; }
+      body { background: white !important; padding: 0 !important; margin: 0 !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+      .print-clean-border { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      img { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-hmriBlue selection:text-white">
+
+  <!-- KONFIGURASI KONEKSI SUPABASE HMRI -->
+  <script>
+    const SUPABASE_URL = "https://eihpneshwmciuzxksfnw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_SvrFMRx7Vf-9DJxsFXKyQw_356xDvlb";
+  </script>
+
+  <!-- HEADER GLOBAL FINTECH EXECUTIVE -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 shadow-[0_1px_3px_rgba(15,23,42,0.04)] no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div id="header-hmri-logo" class="w-12 h-12 sm:w-13 sm:h-13 shrink-0 transition-transform duration-300 hover:scale-105"></div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-hmriBlue leading-tight">
+              HIMPUNAN MAHASISWA REKAYASA INDUSTRI
+            </h1>
+            <span class="bg-hmriBlueLight text-hmriBlue border border-blue-200/80 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+              Periode 2026–2027
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="w-2 h-0.5 bg-hmriOrange rounded-full"></span>
+            <p class="text-xs text-hmriGray font-semibold">SI-KEU HMRI • Sistem Informasi & Transparansi Keuangan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUS HAK AKSES (PUBLIK VS BENDAHARA) -->
+      <div class="flex items-center gap-2 no-print">
+        <div id="badge-public" class="flex items-center gap-2.5 bg-slate-100/90 border border-slate-200 px-3 py-1.5 rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-hmriGray"></span>
+          <span class="text-xs font-semibold text-hmriGray hidden sm:inline">Mode Publik (Read-Only)</span>
+          <button onclick="openLoginModal()" class="bg-hmriBlue hover:bg-hmriBlueDark text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition active:scale-95">
+            Login Bendahara
+          </button>
+        </div>
+        <div id="badge-admin" class="hidden flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div class="text-left">
+            <p class="text-xs font-extrabold text-emerald-900 leading-none">Bendahara (Admin)</p>
+            <p id="admin-email-label" class="text-[11px] text-emerald-700 font-medium leading-tight">• Online</p>
+          </div>
+          <button onclick="logoutAdmin()" class="ml-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-2.5 py-1 rounded-lg transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI 6 TAB -->
+    <nav class="bg-slate-50/90 border-t border-slate-200/80 no-print overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 min-w-max">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold">1. Dashboard Utama</button>
+        <button onclick="switchTab('mutasi')" id="nav-mutasi" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">2. Mutasi Kas Umum</button>
+        <button onclick="switchTab('kas20k')" id="nav-kas20k" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <span>3. Iuran Kas 20K</span>
+          <span id="nav-kas-pill" class="bg-hmriOrange/15 text-hmriOrange text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0/32</span>
+        </button>
+        <button onclick="switchTab('kampus')" id="nav-kampus" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">4. Dana Kemahasiswaan</button>
+        <button onclick="switchTab('danus')" id="nav-danus" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">5. Badan Usaha (Danus)</button>
+        <button onclick="switchTab('lpj')" id="nav-lpj" class="tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">6. Laporan LPJ</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- BANNER PERINGATAN JIKA KEY BELUM DIISI -->
+  <div id="config-warning" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 mt-4 no-print">
+    <div class="bg-amber-50 border-l-4 border-hmriOrange p-4 rounded-r-xl text-sm text-amber-900 shadow-sm">
+      <strong>Konfigurasi Belum Lengkap:</strong> Buka file <code>index.html</code> dan tempelkan <strong>Publishable Key Supabase</strong> (<code>sb_publishable_...</code>) pada baris ke-83 agar database online aktif.
+    </div>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD UTAMA ==================== -->
+    <section id="view-dashboard" class="view-section space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- KARTU 1: TOTAL SALDO KAS PER SUMBER DANA -->
+        <div class="exec-card animate-enter delay-1 relative overflow-hidden rounded-2xl bg-gradient-to-br from-hmriBlue to-hmriBlueDark text-white p-6 shadow-md print-shadow-none">
+          <svg class="gear-watermark absolute -right-8 -bottom-8 w-40 h-40 text-white/10 pointer-events-none" viewBox="0 0 120 120" fill="currentColor">
+            <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-width="12" stroke-dasharray="14 8"/>
+            <circle cx="60" cy="60" r="26" fill="none" stroke="currentColor" stroke-width="4"/>
+          </svg>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Total Saldo Kas HMRI</span>
+              <span class="text-[11px] font-bold bg-white/15 backdrop-blur-sm text-white px-2.5 py-0.5 rounded-full border border-white/20">Saldo Riil</span>
+            </div>
+            <p id="kpi-total-saldo" class="text-3xl sm:text-[32px] font-extrabold tracking-tight text-white mt-2">Rp 0</p>
+            <div class="mt-3.5 pt-3 border-t border-white/15 space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="text-blue-100">Kas Mandiri (Iuran 20K):</span>
+                <span id="kpi-saldo-mandiri" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-blue-100">Dana Sponsor:</span>
+                <span id="kpi-saldo-sponsor" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-blue-100">Dana Kemahasiswaan:</span>
+                <span id="kpi-saldo-kampus" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-blue-100">Dana Badan Usaha:</span>
+                <span id="kpi-saldo-danus" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-blue-100">Saldo Tahun Lalu:</span>
+                <span id="kpi-saldo-tahunlalu" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div id="row-saldo-lainnya" class="hidden flex justify-between">
+                <span class="text-blue-100">Sumber Dana Lainnya:</span>
+                <span id="kpi-saldo-lainnya" class="font-bold text-white">Rp 0</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 mt-3 text-[11px] text-blue-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="last-updated-label">Menghubungkan ke server cloud...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 2: TOTAL PEMASUKAN -->
+        <div class="exec-card animate-enter delay-2 rounded-2xl bg-white border border-slate-200/90 border-t-4 border-t-hmriBlue p-6 shadow-sm print-shadow-none">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-hmriGray">Total Pemasukan</span>
+            <span class="text-[11px] font-bold bg-hmriBlueLight text-hmriBlue px-2.5 py-0.5 rounded-full">Dana Masuk</span>
+          </div>
+          <p id="kpi-total-masuk" class="text-3xl sm:text-[32px] font-extrabold tracking-tight text-hmriBlue mt-2">Rp 0</p>
+          <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-hmriGray">Kas Rutin 20K:</span>
+              <span id="kpi-in-kas" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-hmriGray">Dana Sponsor / Kemitraan:</span>
+              <span id="kpi-in-sponsor" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-hmriGray">Saldo Tahun Lalu & Lainnya:</span>
+              <span id="kpi-in-sponsor-awal" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-hmriGray">Badan Usaha (Danus):</span>
+              <span id="kpi-in-danus" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-hmriGray">Dana Kemahasiswaan:</span>
+              <span id="kpi-in-kampus" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 3: TOTAL PENGELUARAN -->
+        <div class="exec-card animate-enter delay-3 relative overflow-hidden rounded-2xl bg-gradient-to-br from-hmriOrange to-hmriOrangeDark text-white p-6 shadow-md print-shadow-none">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-100">Total Pengeluaran</span>
+              <span class="text-[11px] font-bold bg-white/20 text-white px-2.5 py-0.5 rounded-full border border-white/25">Realisasi</span>
+            </div>
+            <p id="kpi-total-keluar" class="text-3xl sm:text-[32px] font-extrabold tracking-tight text-white mt-2">Rp 0</p>
+            <div class="mt-3.5 pt-3 border-t border-white/20 space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-orange-100">Proker & Operasional:</span>
+                <span id="kpi-out-proker" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-orange-100">Kesekretariatan & ATK:</span>
+                <span id="kpi-out-atk" class="font-bold text-white">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-orange-100">Modal Badan Usaha:</span>
+                <span id="kpi-out-danus" class="font-bold text-white">Rp 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AREA GRAFIK ANIMASI INTERAKTIF + WORKBENCH BENDAHARA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="charts-wrapper" class="lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="exec-card animate-enter delay-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-hmriSlate">Arus Kas Bulanan (2026–2027)</h2>
+                <p class="text-[11px] text-hmriGray">Perbandingan dana masuk vs keluar per bulan</p>
+              </div>
+              <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold no-print">
+                <button type="button" id="btn-chart-bar" onclick="setCashflowChartType('bar')" class="px-2.5 py-1 rounded-md bg-white text-hmriBlue shadow-sm transition">Batang</button>
+                <button type="button" id="btn-chart-line" onclick="setCashflowChartType('line')" class="px-2.5 py-1 rounded-md text-hmriGray hover:text-hmriBlue transition">Tren Garis</button>
+              </div>
+            </div>
+            <div class="h-64"><canvas id="chart-bar"></canvas></div>
+          </div>
+
+          <div class="exec-card animate-enter delay-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-hmriSlate">Proporsi Pengeluaran per Pos</h2>
+                <p class="text-[11px] text-hmriGray">Arahkan kursor / sentuh grafik untuk detail nominal</p>
+              </div>
+              <span class="text-[11px] font-bold bg-slate-100 text-hmriGray px-2.5 py-1 rounded-full">Interaktif</span>
+            </div>
+            <div class="h-64 relative flex items-center justify-center">
+              <canvas id="chart-donut"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- WORKBENCH BENDAHARA: INPUT MANUAL / SCAN KUITANSI HYBRID -->
+        <div id="admin-scan-panel" class="hidden lg:col-span-4 bg-white rounded-2xl border-2 border-hmriBlue/25 p-5 shadow-md space-y-4 no-print animate-enter">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="btn-mode-manual" onclick="switchInputMode('manual')" class="py-2 px-2.5 rounded-lg text-xs font-extrabold bg-hmriBlue text-white shadow-sm transition">
+              Input Manual
+            </button>
+            <button type="button" id="btn-mode-scan" onclick="switchInputMode('scan')" class="py-2 px-2.5 rounded-lg text-xs font-bold text-hmriGray hover:text-hmriBlue transition">
+              Scan Kuitansi
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="form-panel-title" class="text-base font-extrabold text-hmriBlue">Input Transaksi Manual</h2>
+              <p id="form-panel-subtitle" class="text-xs text-hmriGray">Tanpa kuitansi (serah terima tunai / saldo awal)</p>
+            </div>
+            <span id="scan-ai-badge" class="hidden text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+              Foto Terlampir ✓
+            </span>
+          </div>
+
+          <div id="box-manual-info" class="bg-hmriBlueLight/80 border border-blue-200/80 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-hmriBlue">Tanpa Bukti Nota:</strong> Gunakan mode ini untuk mencatat dana tunai atau transfer langsung tanpa lembar kuitansi.
+          </div>
+
+          <!-- AREA UPLOAD KUITANSI + LIVE THUMBNAIL PREVIEW -->
+          <div id="box-upload-nota" class="hidden space-y-2.5">
+            <label class="block border-2 border-dashed border-hmriBlue/40 hover:border-hmriBlue bg-hmriBlueLight/40 rounded-xl p-3.5 text-center cursor-pointer transition">
+              <input type="file" id="receipt-file-input" accept="image/*" class="hidden" onchange="handleScanReceipt(event)" />
+              <p class="text-xs font-extrabold text-hmriBlue">Klik untuk Upload Foto Nota / Kuitansi</p>
+              <p id="receipt-file-name" class="text-[11px] text-hmriGray mt-1">Format JPG/PNG (AI scan otomatis + bisa ketik manual)</p>
+            </label>
+
+            <div id="receipt-preview-wrapper" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <img id="receipt-preview-img" src="" alt="Preview Kuitansi" class="w-14 h-14 object-cover rounded-lg border border-slate-300 shrink-0" />
+              <div class="text-[11px] leading-snug">
+                <p class="font-extrabold text-emerald-700">Foto siap masuk ke Laporan LPJ</p>
+                <p class="text-hmriGray mt-0.5">Jika tulisan tangan nota tidak terbaca otomatis, silakan ketik angka & keterangan manual di bawah.</p>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="submitTransaksi(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="font-bold text-slate-700">Jenis Arus</label>
+                <select id="trx-jenis" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-bold" onchange="updateKategoriOptions()">
+                  <option value="Pengeluaran">Pengeluaran</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                </select>
+              </div>
+              <div>
+                <label id="label-sumber-dana" class="font-bold text-slate-700">Sumber Dana Dipakai</label>
+                <select id="trx-sumber" onchange="onSumberChange()" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-bold">
+                  <option value="Kas Mandiri">Kas Mandiri</option>
+                  <option value="Dana Sponsor">Dana Sponsor</option>
+                  <option value="Dana Kemahasiswaan">Dana Kemahasiswaan</option>
+                  <option value="Dana Badan Usaha">Dana Badan Usaha</option>
+                  <option value="Saldo Tahun Lalu">Saldo Tahun Lalu</option>
+                  <option value="CUSTOM">Lainnya (Isi Sendiri)...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- INPUT SUMBER DANA KUSTOM (MUNCUL JIKA PILIH LAINNYA) -->
+            <div id="box-sumber-custom" class="hidden">
+              <label class="font-bold text-hmriBlue">Tulis Nama Sumber Dana Sendiri</label>
+              <input type="text" id="trx-sumber-custom" placeholder="Contoh: Hibah Dekanat / Donatur Alumni" class="w-full mt-1 border border-hmriBlue/50 bg-hmriBlueLight/30 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label id="label-tanggal-trx" class="font-bold text-slate-700">Tanggal Transaksi</label>
+                <input type="date" id="trx-tanggal" required class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700">Nominal (Rp)</label>
+                <input type="number" id="trx-nominal" required placeholder="Ketik nominal..." class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-extrabold text-hmriBlue" />
+              </div>
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700">Kategori Pos</label>
+              <select id="trx-kategori" onchange="onKategoriChange()" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold"></select>
+            </div>
+
+            <!-- INPUT KATEGORI KUSTOM (MUNCUL JIKA PILIH LAINNYA) -->
+            <div id="box-kategori-custom" class="hidden">
+              <label class="font-bold text-hmriBlue">Tulis Nama Kategori Sendiri</label>
+              <input type="text" id="trx-kategori-custom" placeholder="Contoh: Sewa Sound System / Publikasi" class="w-full mt-1 border border-hmriBlue/50 bg-hmriBlueLight/30 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold" />
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700">Nama Program Kerja / Agenda (Opsional)</label>
+              <input type="text" id="trx-proker" value="Operasional Umum" placeholder="Isi nama proker..." class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2" />
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700">Nama Barang / Keterangan Transaksi</label>
+              <textarea id="trx-keterangan" rows="2" required placeholder="Ketik nama barang atau detail transaksi..." class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2"></textarea>
+            </div>
+
+            <button type="submit" id="btn-simpan-trx" class="w-full bg-hmriOrange hover:bg-hmriOrangeDark text-white font-extrabold py-2.5 rounded-xl shadow-sm transition active:scale-[0.99]">
+              Simpan ke Buku Kas
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TABEL PRATINJAU BUKU KAS UMUM -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm animate-enter delay-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-hmriSlate">Buku Kas Umum (Mutasi Terbaru)</h2>
+            <p class="text-xs text-hmriGray">Catatan transaksi real-time yang dapat diaudit seluruh pengurus</p>
+          </div>
+          <div class="flex items-center gap-2.5 no-print">
+            <button onclick="switchTab('mutasi')" class="text-xs font-bold text-hmriBlue hover:underline">Lihat Semua Mutasi →</button>
+            <button onclick="exportExcel()" class="bg-hmriBlue hover:bg-hmriBlueDark text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">Unduh Excel</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-hmriGray uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Keterangan / Nama Barang</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Sumber Dana</th>
+                <th class="py-3 px-3">Nominal</th>
+                <th class="py-3 px-3 text-center">Bukti Nota</th>
+                <th class="py-3 px-3 text-center admin-col hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-dashboard-trx" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MUTASI KAS UMUM ==================== -->
+    <section id="view-mutasi" class="hidden view-section space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-hmriBlue">Buku Kas Umum Lengkap</h2>
+            <p class="text-xs text-hmriGray">Seluruh catatan pemasukan dan pengeluaran HMRI periode 2026–2027</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <input type="text" id="filter-search" oninput="renderAll()" placeholder="Cari nama barang / sumber..." class="border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-3 py-1.5 text-xs" />
+            <select id="filter-jenis" onchange="renderAll()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <option value="ALL">Semua Arus</option>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+            <select id="filter-sumber" onchange="renderAll()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <option value="ALL">Semua Sumber Dana</option>
+              <option value="Kas Mandiri">Kas Mandiri</option>
+              <option value="Dana Sponsor">Dana Sponsor</option>
+              <option value="Dana Kemahasiswaan">Dana Kemahasiswaan</option>
+              <option value="Dana Badan Usaha">Dana Badan Usaha</option>
+              <option value="Saldo Tahun Lalu">Saldo Tahun Lalu</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-hmriGray uppercase tracking-wider text-[11px]">
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Keterangan / Nama Barang</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Sumber Dana</th>
+                <th class="py-3 px-3">Nominal</th>
+                <th class="py-3 px-3 text-center">Bukti Nota</th>
+                <th class="py-3 px-3 text-center admin-col hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-full-trx" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: IURAN KAS RUTIN 20K ==================== -->
+    <section id="view-kas20k" class="hidden view-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-hmriBlue">Iuran Kas Rutin Pengurus (Rp 20.000 / Bulan)</h2>
+          <p class="text-xs text-hmriGray">Auto-centang dari bukti transfer & ketik angka <strong>1</strong> untuk pembayaran tunai</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-hmriGray">Periode Bulan:</label>
+          <select id="kas-bulan-select" onchange="renderKas20k()" class="border border-hmriBlue/30 bg-hmriBlueLight text-hmriBlue font-extrabold rounded-xl px-3.5 py-2 text-xs focus:outline-none">
+            <option value="2026-11">November 2026</option>
+            <option value="2026-12" selected>Desember 2026</option>
+            <option value="2027-01">Januari 2027</option>
+            <option value="2027-02">Februari 2027</option>
+            <option value="2027-03">Maret 2027</option>
+            <option value="2027-04">April 2027</option>
+            <option value="2027-05">Mei 2027</option>
+            <option value="2027-06">Juni 2027</option>
+            <option value="2027-07">Juli 2027</option>
+            <option value="2027-08">Agustus 2027</option>
+            <option value="2027-09">September 2027</option>
+            <option value="2027-10">Oktober 2027</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-l-4 border-l-hmriBlue p-4 shadow-sm">
+          <span class="text-[11px] font-bold text-hmriGray uppercase">Total Kas Terkumpul</span>
+          <p id="kas-stat-terkumpul" class="text-2xl font-extrabold text-hmriBlue mt-1">Rp 0</p>
+          <p id="kas-stat-rasio" class="text-xs text-emerald-600 font-bold mt-1">0 / 32 Anggota Lunas</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-l-4 border-l-hmriOrange p-4 shadow-sm">
+          <span class="text-[11px] font-bold text-hmriGray uppercase">Belum Bayar / Tunggakan</span>
+          <p id="kas-stat-tunggakan" class="text-2xl font-extrabold text-hmriOrange mt-1">Rp 0</p>
+          <p id="kas-stat-belum-count" class="text-xs text-amber-700 font-bold mt-1">32 Anggota Perlu Reminder</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <span class="text-[11px] font-bold text-hmriGray uppercase">Metode Pembayaran</span>
+          <div class="flex items-center gap-4 mt-2">
+            <div>
+              <p id="kas-stat-tf" class="text-xl font-extrabold text-hmriBlue">0</p>
+              <p class="text-[11px] text-hmriGray font-semibold">Auto-TF</p>
+            </div>
+            <div class="h-8 w-px bg-slate-200"></div>
+            <div>
+              <p id="kas-stat-cash" class="text-xl font-extrabold text-slate-800">0</p>
+              <p class="text-[11px] text-hmriGray font-semibold">Tunai ('1')</p>
+            </div>
+          </div>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
+          <span class="text-[11px] font-bold text-hmriGray uppercase">Aksi Reminder Grup</span>
+          <button onclick="copyListPenunggak()" class="mt-2 w-full bg-hmriOrange hover:bg-hmriOrangeDark text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow-sm transition active:scale-95">
+            Salin Daftar Belum Bayar (WA)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="kas-admin-left" class="hidden lg:col-span-3 space-y-4 no-print">
+          <div class="bg-white rounded-2xl border-2 border-hmriBlue/25 p-4 shadow-sm space-y-3">
+            <h3 class="text-sm font-extrabold text-hmriBlue">1. Auto-Scan Bukti Transfer</h3>
+            <p class="text-xs text-hmriGray">Upload screenshot transfer bank/e-wallet. AI akan mencocokkan nama anggota dan mencentang <strong>LUNAS</strong> otomatis.</p>
+            <label class="block border-2 border-dashed border-hmriBlue/40 hover:border-hmriBlue bg-hmriBlueLight/40 rounded-xl p-4 text-center cursor-pointer transition">
+              <input type="file" id="tf-file-input" accept="image/*" class="hidden" onchange="handleScanTransfer(event)" />
+              <p class="text-xs font-extrabold text-hmriBlue">Upload Bukti Transfer</p>
+              <p id="tf-scan-status" class="text-[11px] text-hmriGray mt-1">JPG / PNG Screenshot TF</p>
+            </label>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-extrabold text-hmriSlate">2. Input Cepat Tunai ('1')</h3>
+            <p class="text-xs text-hmriGray">Cukup ketik angka <strong>1</strong> pada kolom Tunai di sebelah nama pengurus yang membayar cash. Status langsung berubah <strong>LUNAS</strong> dan kas bertambah Rp 20.000.</p>
+            <input type="text" id="kas-search-member" oninput="renderKas20k()" placeholder="Cari nama pengurus..." class="w-full border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-3 py-2 text-xs mt-1" />
+          </div>
+        </div>
+
+        <div id="kas-table-wrapper" class="lg:col-span-9 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-hmriSlate">Daftar Pengurus HMRI & Status Iuran</h3>
+            <input type="text" id="kas-search-public" oninput="renderKas20k()" placeholder="Cari nama / no..." class="border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-y border-slate-200 text-hmriGray uppercase text-[11px]">
+                  <th class="py-2.5 px-2">No</th>
+                  <th class="py-2.5 px-2">Nama Pengurus</th>
+                  <th class="py-2.5 px-2">Metode</th>
+                  <th class="py-2.5 px-2">Tgl Bayar</th>
+                  <th class="py-2.5 px-2">Nominal</th>
+                  <th class="py-2.5 px-2">Status</th>
+                  <th class="py-2.5 px-2 text-center">Bukti / Input '1'</th>
+                  <th class="py-2.5 px-2 text-center admin-col hidden">Reminder</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-kas20k" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="kas-admin-right" class="hidden lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3 no-print">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-hmriSlate">Reminder Tunggakan WA</h3>
+            <span id="reminder-badge-count" class="bg-orange-100 text-hmriOrange text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-hmriGray">
+            <em>"Halo [Nama], pengingat dari Bendahara HMRI periode 2026-2027. Iuran Kas bulan [Bulan] (Rp 20.000) belum tercatat. Mohon segera melunasi via TF atau Tunai. Terima kasih!"</em>
+          </div>
+          <div id="list-belum-bayar" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DANA KEMAHASISWAAN ==================== -->
+    <section id="view-kampus" class="hidden view-section space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-hmriBlue p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Dana Kemahasiswaan Cair</span>
+          <p id="kampus-cair" class="text-2xl font-extrabold text-hmriBlue mt-1">Rp 0</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-hmriOrange p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Dana Terpakai (SPJ)</span>
+          <p id="kampus-pakai" class="text-2xl font-extrabold text-hmriOrange mt-1">Rp 0</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-emerald-500 p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Sisa Dana Kemahasiswaan</span>
+          <p id="kampus-sisa" class="text-2xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <h3 class="text-base font-extrabold text-hmriSlate mb-3">Riwayat Transaksi Dana Kemahasiswaan</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-hmriGray uppercase text-[11px]">
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Program Kerja</th>
+                <th class="py-3 px-3">Keterangan</th>
+                <th class="py-3 px-3">Jenis</th>
+                <th class="py-3 px-3">Nominal</th>
+                <th class="py-3 px-3 text-center">Bukti Nota</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-kampus" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BADAN USAHA (DANUS) ==================== -->
+    <section id="view-danus" class="hidden view-section space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-hmriBlue p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Total Pemasukan / Omzet Danus</span>
+          <p id="danus-omzet" class="text-2xl font-extrabold text-hmriBlue mt-1">Rp 0</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-hmriOrange p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Total Pengeluaran / Modal Danus</span>
+          <p id="danus-modal" class="text-2xl font-extrabold text-hmriOrange mt-1">Rp 0</p>
+        </div>
+        <div class="exec-card bg-white rounded-2xl border border-slate-200/90 border-t-4 border-t-emerald-500 p-5 shadow-sm">
+          <span class="text-xs font-bold text-hmriGray uppercase">Sisa Saldo / Laba Badan Usaha</span>
+          <p id="danus-laba" class="text-2xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <h3 class="text-base font-extrabold text-hmriSlate mb-3">Arus Keuangan Unit Badan Usaha HMRI</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-hmriGray uppercase text-[11px]">
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Sumber / Kategori</th>
+                <th class="py-3 px-3">Keterangan</th>
+                <th class="py-3 px-3">Jenis</th>
+                <th class="py-3 px-3">Nominal</th>
+                <th class="py-3 px-3 text-center">Bukti Nota</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-danus" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: LAPORAN LPJ BULANAN + GAMBAR KUITANSI + TEKS WA ==================== -->
+    <section id="view-lpj" class="hidden view-section space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-lg font-extrabold text-hmriBlue">Generator Laporan Pertanggungjawaban (LPJ)</h2>
+          <p class="text-xs text-hmriGray mt-0.5">Pilih bulan transparansi LPJ, unduh PDF/Excel beserta gambar kuitansi, lalu bagikan ke grup.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-hmriBlueLight border border-hmriBlue/30 px-3 py-1.5 rounded-xl">
+            <label for="lpj-bulan-select" class="text-xs font-bold text-hmriBlue">Periode LPJ:</label>
+            <select id="lpj-bulan-select" onchange="renderLpjSection()" class="bg-transparent text-xs font-extrabold text-hmriBlue focus:outline-none">
+              <option value="2026-11">Bulan November 2026</option>
+              <option value="2026-12" selected>Bulan Desember 2026</option>
+              <option value="2027-01">Bulan Januari 2027</option>
+              <option value="2027-02">Bulan Februari 2027</option>
+              <option value="2027-03">Bulan Maret 2027</option>
+              <option value="2027-04">Bulan April 2027</option>
+              <option value="2027-05">Bulan Mei 2027</option>
+              <option value="2027-06">Bulan Juni 2027</option>
+              <option value="2027-07">Bulan Juli 2027</option>
+              <option value="2027-08">Bulan Agustus 2027</option>
+              <option value="2027-09">Bulan September 2027</option>
+              <option value="2027-10">Bulan Oktober 2027</option>
+              <option value="ALL">Rekap Kumulatif (Semua Bulan)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="lpj-show-images" checked onchange="renderLpjSection()" class="accent-hmriBlue" />
+            <span>Sertakan Foto Kuitansi</span>
+          </label>
+          <button onclick="exportExcel()" class="bg-hmriBlue hover:bg-hmriBlueDark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">
+            Unduh Excel (.xlsx)
+          </button>
+          <button onclick="handlePrintLpj()" class="bg-hmriOrange hover:bg-hmriOrangeDark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">
+            Cetak LPJ PDF Resmi
+          </button>
+        </div>
+      </div>
+
+      <div id="lpj-download-alert" class="hidden bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-xl text-xs text-emerald-900 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <p class="font-extrabold text-sm">File LPJ Siap Dibagikan!</p>
+          <p class="mt-0.5">Teks ringkasan pemasukan & pengeluaran bulan ini sudah disiapkan di kotak <strong>"Teks Pengumuman Grup WA"</strong> di bagian bawah halaman ini.</p>
+        </div>
+        <button onclick="copyLpjWaText()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-lg shadow-xs transition">
+          Salin Teks Sekarang
+        </button>
+      </div>
+
+      <div id="lpj-printable-area" class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 print-clean-border">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-hmriBlue pb-4">
+          <div class="flex items-center gap-3.5">
+            <div id="lpj-hmri-logo" class="w-14 h-14 shrink-0"></div>
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-hmriOrange">Laporan Transparansi Keuangan</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-hmriBlue leading-snug">HIMPUNAN MAHASISWA REKAYASA INDUSTRI</h3>
+              <p class="text-xs font-semibold text-hmriGray">Periode Kepengurusan 2026–2027 • Bendahara Umum HMRI</p>
+            </div>
+          </div>
+          <div class="text-center sm:text-right bg-hmriBlueLight/80 border border-blue-200 px-4 py-2.5 rounded-xl">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-hmriGray">Periode Laporan</p>
+            <p id="lpj-periode-title" class="text-sm font-extrabold text-hmriBlue">Bulan Desember 2026</p>
+            <p id="lpj-print-date" class="text-[11px] text-hmriGray mt-0.5"></p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-hmriSlate mb-2.5">I. Ringkasan Posisi Keuangan</h4>
+          <div id="lpj-summary-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        </div>
+
+        <div id="lpj-kas20k-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs"></div>
+
+        <div>
+          <h4 id="lpj-table-heading" class="text-xs font-extrabold uppercase tracking-wider text-hmriSlate mb-2.5">II. Rincian Transaksi Pemasukan & Pengeluaran</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-hmriSlate uppercase text-[10px] tracking-wider">
+                  <th class="py-2.5 px-3">No</th>
+                  <th class="py-2.5 px-3">Tanggal</th>
+                  <th class="py-2.5 px-3">Sumber & Kategori</th>
+                  <th class="py-2.5 px-3">Keterangan Transaksi</th>
+                  <th class="py-2.5 px-3 text-right">Pemasukan</th>
+                  <th class="py-2.5 px-3 text-right">Pengeluaran</th>
+                  <th class="py-2.5 px-3 text-center">Bukti Kuitansi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-lpj-trx" class="divide-y divide-slate-200 align-middle"></tbody>
+              <tfoot id="tfoot-lpj-trx" class="bg-slate-50 border-t-2 border-slate-300 font-extrabold text-xs"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div id="lpj-receipts-gallery-section" class="hidden space-y-3 pt-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-hmriSlate">III. Lampiran Bukti Nota & Kuitansi Transaksi</h4>
+          <div id="lpj-receipts-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-6 text-xs text-center">
+          <div>
+            <p class="text-hmriGray">Mengetahui,</p>
+            <p class="font-extrabold text-hmriSlate mt-0.5">Ketua Umum HMRI 2026–2027</p>
+            <div class="h-16"></div>
+            <p class="font-bold text-slate-800 underline">( ................................................ )</p>
+          </div>
+          <div>
+            <p id="lpj-sign-date" class="text-hmriGray">Gresik, Desember 2026</p>
+            <p class="font-extrabold text-hmriSlate mt-0.5">Bendahara Umum HMRI 2026–2027</p>
+            <div class="h-16"></div>
+            <p class="font-extrabold text-hmriBlue underline">Fauzan Zdul Kaisy Mubarok</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="lpj-wa-share-card" class="bg-white rounded-2xl border-2 border-hmriBlue/25 p-5 sm:p-6 shadow-sm space-y-3 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-hmriOrange">Siap Bagikan ke Grup Pengurus</span>
+            <h3 class="text-base font-extrabold text-hmriBlue">Teks Pengumuman Laporan Keuangan Bulanan (WhatsApp)</h3>
+            <p class="text-xs text-hmriGray">Angka pemasukan, pengeluaran, dan saldo akhir di bawah ini otomatis menyesuaikan bulan LPJ yang kamu pilih.</p>
+          </div>
+          <button type="button" id="btn-copy-lpj-wa" onclick="copyLpjWaText()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95">
+            Salin Teks untuk Grup WA
+          </button>
+        </div>
+        <textarea id="lpj-wa-text" rows="13" class="w-full bg-slate-50 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-xl p-3.5 text-xs font-medium text-slate-800 leading-relaxed"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 sm:px-6 text-xs text-hmriGray no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <p><strong class="text-hmriBlue">Himpunan Mahasiswa Rekayasa Industri</strong> • Periode Kepengurusan 2026–2027</p>
+      <p>Dikelola oleh Bendahara Umum HMRI • Database Cloud Terenkripsi</p>
+    </div>
+  </footer>
+
+  <!-- MODAL LOGIN BENDAHARA -->
+  <div id="modal-login" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-enter">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-hmriBlue">Login Admin Bendahara</h3>
+        <button onclick="closeLoginModal()" class="text-hmriGray hover:text-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-hmriGray">Masukkan email dan kata sandi Bendahara yang telah didaftarkan di Supabase.</p>
+      <form onsubmit="submitLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-700">Email Bendahara</label>
+          <input type="email" id="login-email" required placeholder="bendahara@hmri.org" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-3 py-2" />
+        </div>
+        <p id="login-error" class="hidden text-red-600 font-semibold"></p>
+        <button type="submit" class="w-full bg-hmriBlue hover:bg-hmriBlueDark text-white font-extrabold py-2.5 rounded-xl shadow transition">
+          Masuk ke Mode Bendahara
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TRANSAKSI KAS UMUM -->
+  <div id="modal-edit-trx" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="closeEditTrxModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto animate-enter" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="text-base font-extrabold text-hmriBlue">Edit Catatan Transaksi</h3>
+          <p class="text-[11px] text-hmriGray">Perbaiki nama barang, nominal, sumber dana, atau ganti foto kuitansi</p>
+        </div>
+        <button onclick="closeEditTrxModal()" class="text-hmriGray hover:text-slate-900 font-bold px-2">✕</button>
+      </div>
+
+      <form onsubmit="submitEditTransaksi(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="edit-trx-id" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-700">Jenis Arus</label>
+            <select id="edit-trx-jenis" onchange="updateEditKategoriOptions()" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-bold">
+              <option value="Pengeluaran">Pengeluaran</option>
+              <option value="Pemasukan">Pemasukan</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">Sumber Dana</label>
+            <select id="edit-trx-sumber" onchange="onEditSumberChange()" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-bold">
+              <option value="Kas Mandiri">Kas Mandiri</option>
+              <option value="Dana Sponsor">Dana Sponsor</option>
+              <option value="Dana Kemahasiswaan">Dana Kemahasiswaan</option>
+              <option value="Dana Badan Usaha">Dana Badan Usaha</option>
+              <option value="Saldo Tahun Lalu">Saldo Tahun Lalu</option>
+              <option value="CUSTOM">Lainnya (Isi Sendiri)...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="edit-box-sumber-custom" class="hidden">
+          <label class="font-bold text-hmriBlue">Tulis Nama Sumber Dana Sendiri</label>
+          <input type="text" id="edit-trx-sumber-custom" placeholder="Contoh: Hibah Dekanat / Donatur" class="w-full mt-1 border border-hmriBlue/50 bg-hmriBlueLight/30 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-700">Tanggal Nota / Transaksi</label>
+            <input type="date" id="edit-trx-tanggal" required class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">Nominal (Rp)</label>
+            <input type="number" id="edit-trx-nominal" required class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-extrabold text-hmriBlue" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700">Kategori Pos</label>
+          <select id="edit-trx-kategori" onchange="onEditKategoriChange()" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold"></select>
+        </div>
+
+        <div id="edit-box-kategori-custom" class="hidden">
+          <label class="font-bold text-hmriBlue">Tulis Nama Kategori Sendiri</label>
+          <input type="text" id="edit-trx-kategori-custom" placeholder="Tulis kategori..." class="w-full mt-1 border border-hmriBlue/50 bg-hmriBlueLight/30 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2 font-semibold" />
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700">Nama Program Kerja / Agenda</label>
+          <input type="text" id="edit-trx-proker" class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2" />
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700">Nama Barang / Keterangan Transaksi</label>
+          <textarea id="edit-trx-keterangan" rows="2" required class="w-full mt-1 border border-slate-300 focus:border-hmriBlue focus:outline-none rounded-lg px-2.5 py-2"></textarea>
+        </div>
+
+        <!-- BUKTI KUITANSI SAAT INI & OPSIONAL GANTI FOTO -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <p class="font-bold text-slate-700">Foto Kuitansi / Bukti Nota</p>
+          <div id="edit-receipt-current-box" class="hidden flex items-center gap-3">
+            <img id="edit-receipt-current-img" src="" alt="Kuitansi Saat Ini" class="w-14 h-14 object-cover rounded-lg border border-slate-300" />
+            <div class="text-[11px]">
+              <p class="font-bold text-emerald-700">Kuitansi saat ini tersimpan</p>
+              <p class="text-hmriGray">Biarkan kosong jika tidak ingin mengganti foto.</p>
+            </div>
+          </div>
+          <label class="block border border-dashed border-hmriBlue/40 hover:border-hmriBlue bg-white rounded-lg p-2.5 text-center cursor-pointer transition">
+            <input type="file" id="edit-receipt-file-input" accept="image/*" class="hidden" onchange="handleEditReceiptPreview(event)" />
+            <span id="edit-receipt-file-label" class="text-[11px] font-bold text-hmriBlue">Klik untuk Upload / Ganti Foto Kuitansi (Opsional)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeEditTrxModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition">
+            Batal
+          </button>
+          <button type="submit" id="btn-update-trx" class="w-2/3 bg-hmriBlue hover:bg-hmriBlueDark text-white font-extrabold py-2.5 rounded-xl shadow-sm transition">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU FOTO NOTA / BUKTI TF -->
+  <div id="modal-nota" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print" onclick="closeNotaModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 animate-enter" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 id="modal-nota-title" class="text-sm font-extrabold text-hmriSlate">Pratinjau Bukti Nota</h3>
+        <button onclick="closeNotaModal()" class="text-hmriGray hover:text-slate-900 font-bold px-2">✕</button>
+      </div>
+      <div class="bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center max-h-[70vh]">
+        <img id="modal-nota-img" src="" alt="Bukti Nota" class="max-h-[70vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIKA APLIKASI, SVG LOGO PRESISI, EDIT TRANSAKSI, SUMBER DANA & LPJ -->
+  <script>
+    let sb = null;
+    let isAdmin = false;
+    let stateAnggota = [];
+    let stateIuran = [];
+    let stateTransaksi = [];
+    let selectedReceiptFile = null;
+    let editReceiptFile = null;
+    let barChartInstance = null;
+    let donutChartInstance = null;
+    let cashflowChartType = "bar";
+    const previousAnimatedValues = {};
+
+    const STANDARD_SOURCES = [
+      "Kas Mandiri",
+      "Dana Sponsor",
+      "Dana Kemahasiswaan",
+      "Dana Badan Usaha",
+      "Saldo Tahun Lalu"
+    ];
+
+    const KATEGORI_LIST = {
+      Pengeluaran: [
+        "Kesekretariatan & ATK",
+        "Modal Badan Usaha",
+        "Konsumsi & Rapat",
+        "Realisasi Program Kerja",
+        "Operasional & Transport",
+        "CUSTOM"
+      ],
+      Pemasukan: [
+        "Dana Sponsor / Kemitraan",
+        "Sisa Dana Himpunan Tahun Lalu",
+        "Dana Badan Usaha",
+        "Dana Kemahasiswaan",
+        "Pemasukan Lain-Lain",
+        "CUSTOM"
+      ]
+    };
+
+    const BULAN_LABEL = {
+      "2026-11": "November 2026", "2026-12": "Desember 2026",
+      "2027-01": "Januari 2027", "2027-02": "Februari 2027",
+      "2027-03": "Maret 2027", "2027-04": "April 2027",
+      "2027-05": "Mei 2027", "2027-06": "Juni 2027",
+      "2027-07": "Juli 2027", "2027-08": "Agustus 2027",
+      "2027-09": "September 2027", "2027-10": "Oktober 2027"
+    };
+
+    const formatRp = (num) => "Rp " + Math.round(Number(num || 0)).toLocaleString("id-ID");
+
+    function buildPreciseHmriLogo() {
+      const cx = 60, cy = 60;
+      const rIn = 34, rRoot = 43, rTip = 51;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const pt = (r, deg) => `${(cx + r * Math.cos(toRad(deg))).toFixed(2)},${(cy + r * Math.sin(toRad(deg))).toFixed(2)}`;
+
+      let d = `M ${pt(rIn, -16)} L ${pt(rRoot, -16)} `;
+      for (let k = 0; k < 11; k++) {
+        const center = k * 30;
+        const a1 = center - 8;
+        const a2 = center - 5.5;
+        const a3 = center + 5.5;
+        const a4 = center + 8;
+        d += `A ${rRoot} ${rRoot} 0 0 1 ${pt(rRoot, a1)} `;
+        d += `L ${pt(rTip, a2)} `;
+        d += `A ${rTip} ${rTip} 0 0 1 ${pt(rTip, a3)} `;
+        d += `L ${pt(rRoot, a4)} `;
+      }
+      d += `A ${rRoot} ${rRoot} 0 0 1 ${pt(rRoot, 316)} `;
+      d += `L ${pt(rIn, 316)} `;
+      d += `A ${rIn} ${rIn} 0 1 0 ${pt(rIn, -16)} Z`;
+
+      const createSvg = (clipId) => `
+        <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="${clipId}">
+              <circle cx="60" cy="60" r="32" />
+            </clipPath>
+          </defs>
+          <circle cx="60" cy="60" r="34" fill="#FFFFFF"/>
+          <path d="${d}" fill="#084B9A"/>
+          <g clip-path="url(#${clipId})">
+            <path d="M40 35C40 31.5 44 30.5 48 31.5C51.5 32.3 55 30.5 55.5 28C56.2 31.5 52.5 34.8 47.5 34.5C44 34.3 42.5 35.5 42.5 37H40V35Z" fill="#5C636A"/>
+            <path d="M35 80V55H39V38H44V55L57 48V56L71 48V56L84 49V80H35Z" fill="#5C636A"/>
+            <path d="M33 74L49 62L60 67L78 52V86H33V74Z" fill="#F5820D"/>
+            <rect x="48" y="61" width="2.2" height="24" fill="#FFFFFF"/>
+            <rect x="59" y="65" width="2.2" height="24" fill="#FFFFFF"/>
+            <rect x="70" y="56" width="2.2" height="28" fill="#FFFFFF"/>
+            <path d="M31 74L49 60.5L60 65.5L80 49" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <path d="M33 73L49 60.5L60 65.5L89 41" stroke="#F5820D" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M81 39L93 38L90 50Z" fill="#F5820D"/>
+        </svg>
+      `;
+
+      const headerTarget = document.getElementById("header-hmri-logo");
+      if (headerTarget) headerTarget.innerHTML = createSvg("hmri-clip-header");
+      const lpjTarget = document.getElementById("lpj-hmri-logo");
+      if (lpjTarget) lpjTarget.innerHTML = createSvg("hmri-clip-lpj");
+    }
+
+    function animateCountUp(elementId, targetValue) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const startValue = previousAnimatedValues[elementId] || 0;
+      previousAnimatedValues[elementId] = targetValue;
+
+      if (startValue === targetValue) {
+        el.textContent = formatRp(targetValue);
+        return;
+      }
+
+      const duration = 750;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = startValue + (targetValue - startValue) * eased;
+        el.textContent = formatRp(current);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = formatRp(targetValue);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      buildPreciseHmriLogo();
+      document.getElementById("trx-tanggal").value = new Date().toISOString().split("T")[0];
+      updateKategoriOptions();
+
+      if (!SUPABASE_KEY || SUPABASE_KEY.includes("TEMPEL_PUBLISHABLE_KEY")) {
+        document.getElementById("config-warning").classList.remove("hidden");
+        renderCharts(0, 0, 0);
+        renderLpjSection();
+        return;
+      }
+
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const { data: { session } } = await sb.auth.getSession();
+      setAdminMode(session);
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        setAdminMode(session);
+      });
+
+      await loadAllData();
+    });
+
+    function setAdminMode(session) {
+      isAdmin = !!session;
+      document.getElementById("badge-public").classList.toggle("hidden", isAdmin);
+      document.getElementById("badge-admin").classList.toggle("hidden", !isAdmin);
+      if (session?.user?.email) {
+        document.getElementById("admin-email-label").textContent = `• ${session.user.email}`;
+      }
+
+      document.getElementById("admin-scan-panel").classList.toggle("hidden", !isAdmin);
+      document.getElementById("charts-wrapper").className = isAdmin
+        ? "lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6"
+        : "lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6";
+
+      document.getElementById("kas-admin-left").classList.toggle("hidden", !isAdmin);
+      document.getElementById("kas-admin-right").classList.toggle("hidden", !isAdmin);
+      document.getElementById("kas-table-wrapper").className = isAdmin
+        ? "lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm"
+        : "lg:col-span-12 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm";
+
+      document.querySelectorAll(".admin-col").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      renderAll();
+    }
+
+    async function loadAllData() {
+      if (!sb) return;
+      const [resAnggota, resIuran, resTrx] = await Promise.all([
+        sb.from("anggota_hmri").select("*").order("no_urut", { ascending: true }),
+        sb.from("iuran_kas").select("*"),
+        sb.from("transaksi").select("*").order("tanggal_nota", { ascending: false }).order("created_at", { ascending: false })
+      ]);
+
+      if (resAnggota.data) stateAnggota = resAnggota.data;
+      if (resIuran.data) stateIuran = resIuran.data;
+      if (resTrx.data) stateTransaksi = resTrx.data;
+
+      const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      document.getElementById("last-updated-label").textContent = `Sinkronisasi Cloud: ${nowStr} WIB`;
+
+      renderAll();
+    }
+
+    function switchTab(tabId) {
+      ["dashboard", "mutasi", "kas20k", "kampus", "danus", "lpj"].forEach(id => {
+        const viewEl = document.getElementById(`view-${id}`);
+        viewEl.classList.toggle("hidden", id !== tabId);
+        const btn = document.getElementById(`nav-${id}`);
+        btn.className = id === tabId
+          ? "tab-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5"
+          : "tab-btn tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5";
+      });
+    }
+
+    function switchInputMode(mode) {
+      const isScan = mode === "scan";
+      document.getElementById("btn-mode-manual").className = !isScan
+        ? "py-2 px-2.5 rounded-lg text-xs font-extrabold bg-hmriBlue text-white shadow-sm transition"
+        : "py-2 px-2.5 rounded-lg text-xs font-bold text-hmriGray hover:text-hmriBlue transition";
+      document.getElementById("btn-mode-scan").className = isScan
+        ? "py-2 px-2.5 rounded-lg text-xs font-extrabold bg-hmriBlue text-white shadow-sm transition"
+        : "py-2 px-2.5 rounded-lg text-xs font-bold text-hmriGray hover:text-hmriBlue transition";
+
+      document.getElementById("box-manual-info").classList.toggle("hidden", isScan);
+      document.getElementById("box-upload-nota").classList.toggle("hidden", !isScan);
+      document.getElementById("form-panel-title").textContent = isScan ? "Scan Kuitansi & Input" : "Input Transaksi Manual";
+      document.getElementById("form-panel-subtitle").textContent = isScan
+        ? "Upload foto nota (AI baca otomatis, bagian tak terbaca ketik manual)"
+        : "Tanpa kuitansi (serah terima tunai / saldo awal)";
+      document.getElementById("label-tanggal-trx").textContent = isScan ? "Tanggal Nota" : "Tanggal Transaksi";
+
+      if (!isScan) {
+        selectedReceiptFile = null;
+        document.getElementById("receipt-file-input").value = "";
+        document.getElementById("receipt-preview-wrapper").classList.add("hidden");
+        document.getElementById("scan-ai-badge").classList.add("hidden");
+      }
+    }
+
+    function onSumberChange() {
+      const sumberVal = document.getElementById("trx-sumber").value;
+      const customBox = document.getElementById("box-sumber-custom");
+      const customInput = document.getElementById("trx-sumber-custom");
+      const isCustom = sumberVal === "CUSTOM";
+      customBox.classList.toggle("hidden", !isCustom);
+      customInput.required = isCustom;
+      if (isCustom) customInput.focus();
+    }
+
+    function onKategoriChange() {
+      const jenis = document.getElementById("trx-jenis").value;
+      const kat = document.getElementById("trx-kategori").value;
+      const sumberEl = document.getElementById("trx-sumber");
+      const prokerEl = document.getElementById("trx-proker");
+      const ketEl = document.getElementById("trx-keterangan");
+      const customKatBox = document.getElementById("box-kategori-custom");
+      const customKatInput = document.getElementById("trx-kategori-custom");
+      const labelSumber = document.getElementById("label-sumber-dana");
+
+      const isCustomKat = kat === "CUSTOM";
+      customKatBox.classList.toggle("hidden", !isCustomKat);
+      customKatInput.required = isCustomKat;
+
+      labelSumber.textContent = jenis === "Pengeluaran" ? "Sumber Dana Dipakai" : "Sumber Dana Masuk";
+
+      // Hanya sesuaikan otomatis saat Pemasukan; saat Pengeluaran biarkan Bendahara bebas memilih dana mana yang dipakai
+      if (jenis === "Pemasukan") {
+        if (kat === "Dana Sponsor / Kemitraan") {
+          sumberEl.value = "Dana Sponsor";
+          prokerEl.value = "Sponsorship HMRI";
+          ketEl.placeholder = "Contoh: Dana sponsor dari PT / CV ...";
+        } else if (kat === "Dana Kemahasiswaan") {
+          sumberEl.value = "Dana Kemahasiswaan";
+          prokerEl.value = "Dana Kemahasiswaan";
+          ketEl.placeholder = "Contoh: Pencairan dana proker dari kampus";
+        } else if (kat === "Dana Badan Usaha") {
+          sumberEl.value = "Dana Badan Usaha";
+          prokerEl.value = "Badan Usaha (Danus)";
+          ketEl.placeholder = "Contoh: Setoran hasil penjualan danus";
+        } else if (kat === "Sisa Dana Himpunan Tahun Lalu") {
+          sumberEl.value = "Saldo Tahun Lalu";
+          prokerEl.value = "Saldo Awal Periode 2026-2027";
+          ketEl.placeholder = "Contoh: Serah terima sisa kas HMRI periode lalu";
+        } else {
+          prokerEl.value = "Operasional Umum";
+          ketEl.placeholder = "Ketik detail pemasukan secara manual...";
+        }
+        onSumberChange();
+      } else {
+        prokerEl.value = "Operasional Umum";
+        ketEl.placeholder = "Ketik nama barang atau detail pengeluaran...";
+      }
+    }
+
+    function updateKategoriOptions() {
+      const jenis = document.getElementById("trx-jenis").value;
+      const sel = document.getElementById("trx-kategori");
+      sel.innerHTML = KATEGORI_LIST[jenis].map(k =>
+        k === "CUSTOM"
+          ? `<option value="CUSTOM">Lainnya (Isi Kategori Sendiri)...</option>`
+          : `<option value="${k}">${k}</option>`
+      ).join("");
+      onKategoriChange();
+    }
+
+    // --- LOGIN & LOGOUT ---
+    function openLoginModal() { document.getElementById("modal-login").classList.remove("hidden"); }
+    function closeLoginModal() { document.getElementById("modal-login").classList.add("hidden"); }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = "Email atau password salah. Cek kembali akun di Supabase.";
+        errEl.classList.remove("hidden");
+      } else {
+        closeLoginModal();
+      }
+    }
+
+    async function logoutAdmin() {
+      await sb.auth.signOut();
+    }
+
+    // --- KOMPRESI GAMBAR OTOMATIS ---
+    function compressImageForAI(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg", previewUrl: dataUrl });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- HYBRID SCAN KUITANSI ---
+    async function handleScanReceipt(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedReceiptFile = file;
+
+      const statusLabel = document.getElementById("receipt-file-name");
+      const badgeEl = document.getElementById("scan-ai-badge");
+      const previewWrap = document.getElementById("receipt-preview-wrapper");
+      const previewImg = document.getElementById("receipt-preview-img");
+
+      const localUrl = URL.createObjectURL(file);
+      previewImg.src = localUrl;
+      previewWrap.classList.remove("hidden");
+      badgeEl.textContent = "Foto Terlampir ✓";
+      badgeEl.classList.remove("hidden");
+
+      statusLabel.className = "text-[11px] text-hmriBlue font-bold mt-1";
+      statusLabel.textContent = `Membaca teks kuitansi: ${file.name}...`;
+
+      try {
+        const compressed = await compressImageForAI(file);
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: compressed.base64,
+            mimeType: compressed.mimeType,
+            mode: "kuitansi"
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error("AI tidak dapat membaca tulisan nota ini");
+
+        let detectedCount = 0;
+
+        if (data.tanggal && /^\d{4}-\d{2}-\d{2}$/.test(data.tanggal)) {
+          document.getElementById("trx-tanggal").value = data.tanggal;
+          detectedCount++;
+        }
+        if (data.nominal) {
+          const cleanNom = Number(String(data.nominal).replace(/[^0-9]/g, ""));
+          if (cleanNom > 0) {
+            document.getElementById("trx-nominal").value = cleanNom;
+            detectedCount++;
+          }
+        }
+        if (data.keterangan || data.nama_toko) {
+          document.getElementById("trx-keterangan").value = data.keterangan || `Pembelian di ${data.nama_toko}`;
+          detectedCount++;
+        }
+        if (data.jenis_arus === "Pemasukan" || data.jenis_arus === "Pengeluaran") {
+          document.getElementById("trx-jenis").value = data.jenis_arus;
+          updateKategoriOptions();
+        }
+
+        const currentJenis = document.getElementById("trx-jenis").value;
+        if (data.kategori_saran && KATEGORI_LIST[currentJenis].includes(data.kategori_saran)) {
+          document.getElementById("trx-kategori").value = data.kategori_saran;
+          onKategoriChange();
+        }
+
+        if (detectedCount > 0) {
+          badgeEl.textContent = "AI Terdeteksi ✓";
+          statusLabel.className = "text-[11px] text-emerald-700 font-bold mt-1";
+          statusLabel.textContent = `Data terisi otomatis (${file.name}). Pilih sumber dana & koreksi manual jika perlu.`;
+        } else {
+          badgeEl.textContent = "Isi Manual ✓";
+          statusLabel.className = "text-[11px] text-hmriOrange font-bold mt-1";
+          statusLabel.textContent = `Tulisan nota tidak terbaca AI. Foto tetap tersimpan—ketik nominal & nama barang manual.`;
+        }
+      } catch (_err) {
+        badgeEl.textContent = "Foto Siap ✓";
+        statusLabel.className = "text-[11px] text-hmriOrange font-bold mt-1";
+        statusLabel.textContent = `Foto kuitansi terlampir (${file.name}). Ketik angka & nama barang manual di bawah.`;
+      }
+    }
+
+    async function uploadFileToSupabase(file, prefix) {
+      const cleanName = `${prefix}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
+      const { error } = await sb.storage.from("bukti-nota").upload(cleanName, file);
+      if (error) throw error;
+      return sb.storage.from("bukti-nota").getPublicUrl(cleanName).data.publicUrl;
+    }
+
+    async function submitTransaksi(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const btn = document.getElementById("btn-simpan-trx");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan ke Server...";
+
+      try {
+        let urlNota = null;
+        if (selectedReceiptFile) {
+          urlNota = await uploadFileToSupabase(selectedReceiptFile, "nota");
+        }
+
+        const sumberSelect = document.getElementById("trx-sumber").value;
+        const sumberFinal = sumberSelect === "CUSTOM"
+          ? (document.getElementById("trx-sumber-custom").value.trim() || "Sumber Lainnya")
+          : sumberSelect;
+
+        const katSelect = document.getElementById("trx-kategori").value;
+        const katFinal = katSelect === "CUSTOM"
+          ? (document.getElementById("trx-kategori-custom").value.trim() || "Kategori Lainnya")
+          : katSelect;
+
+        const payload = {
+          tanggal_nota: document.getElementById("trx-tanggal").value,
+          jenis_arus: document.getElementById("trx-jenis").value,
+          sumber_dana: sumberFinal,
+          kategori: katFinal,
+          nama_proker: document.getElementById("trx-proker").value.trim() || "Operasional Umum",
+          nominal: Number(document.getElementById("trx-nominal").value),
+          keterangan: document.getElementById("trx-keterangan").value.trim(),
+          url_bukti_nota: urlNota
+        };
+
+        const { error } = await sb.from("transaksi").insert([payload]);
+        if (error) throw error;
+
+        selectedReceiptFile = null;
+        document.getElementById("receipt-file-input").value = "";
+        document.getElementById("receipt-preview-wrapper").classList.add("hidden");
+        document.getElementById("receipt-file-name").className = "text-[11px] text-hmriGray mt-1";
+        document.getElementById("receipt-file-name").textContent = "Format JPG/PNG (AI scan otomatis + bisa ketik manual)";
+        document.getElementById("scan-ai-badge").classList.add("hidden");
+        document.getElementById("trx-nominal").value = "";
+        document.getElementById("trx-keterangan").value = "";
+        document.getElementById("trx-sumber-custom").value = "";
+        document.getElementById("trx-kategori-custom").value = "";
+
+        await loadAllData();
+      } catch (err) {
+        alert("Gagal menyimpan transaksi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan ke Buku Kas";
+      }
+    }
+
+    // --- FITUR EDIT TRANSAKSI KAS UMUM ---
+    function openEditTrxModal(trxId) {
+      if (!isAdmin) return;
+      const trx = stateTransaksi.find(t => String(t.id) === String(trxId));
+      if (!trx) return;
+
+      editReceiptFile = null;
+      document.getElementById("edit-receipt-file-input").value = "";
+      document.getElementById("edit-receipt-file-label").textContent = "Klik untuk Upload / Ganti Foto Kuitansi (Opsional)";
+
+      document.getElementById("edit-trx-id").value = trx.id;
+      document.getElementById("edit-trx-jenis").value = trx.jenis_arus || "Pengeluaran";
+      updateEditKategoriOptions();
+
+      const sbr = (trx.sumber_dana || "Kas Mandiri").trim();
+      if (STANDARD_SOURCES.includes(sbr)) {
+        document.getElementById("edit-trx-sumber").value = sbr;
+        document.getElementById("edit-trx-sumber-custom").value = "";
+      } else {
+        document.getElementById("edit-trx-sumber").value = "CUSTOM";
+        document.getElementById("edit-trx-sumber-custom").value = sbr;
+      }
+      onEditSumberChange();
+
+      const kat = (trx.kategori || "").trim();
+      const jenis = document.getElementById("edit-trx-jenis").value;
+      if (KATEGORI_LIST[jenis].includes(kat)) {
+        document.getElementById("edit-trx-kategori").value = kat;
+        document.getElementById("edit-trx-kategori-custom").value = "";
+      } else {
+        document.getElementById("edit-trx-kategori").value = "CUSTOM";
+        document.getElementById("edit-trx-kategori-custom").value = kat;
+      }
+      onEditKategoriChange();
+
+      document.getElementById("edit-trx-tanggal").value = trx.tanggal_nota || "";
+      document.getElementById("edit-trx-nominal").value = Number(trx.nominal || 0);
+      document.getElementById("edit-trx-proker").value = trx.nama_proker || "Operasional Umum";
+      document.getElementById("edit-trx-keterangan").value = trx.keterangan || "";
+
+      const currentBox = document.getElementById("edit-receipt-current-box");
+      const currentImg = document.getElementById("edit-receipt-current-img");
+      if (trx.url_bukti_nota) {
+        currentImg.src = trx.url_bukti_nota;
+        currentBox.classList.remove("hidden");
+      } else {
+        currentImg.src = "";
+        currentBox.classList.add("hidden");
+      }
+
+      document.getElementById("modal-edit-trx").classList.remove("hidden");
+    }
+
+    function closeEditTrxModal() {
+      document.getElementById("modal-edit-trx").classList.add("hidden");
+    }
+
+    function updateEditKategoriOptions() {
+      const jenis = document.getElementById("edit-trx-jenis").value;
+      const sel = document.getElementById("edit-trx-kategori");
+      sel.innerHTML = KATEGORI_LIST[jenis].map(k =>
+        k === "CUSTOM"
+          ? `<option value="CUSTOM">Lainnya (Isi Kategori Sendiri)...</option>`
+          : `<option value="${k}">${k}</option>`
+      ).join("");
+      onEditKategoriChange();
+    }
+
+    function onEditSumberChange() {
+      const val = document.getElementById("edit-trx-sumber").value;
+      const box = document.getElementById("edit-box-sumber-custom");
+      const inp = document.getElementById("edit-trx-sumber-custom");
+      const isCustom = val === "CUSTOM";
+      box.classList.toggle("hidden", !isCustom);
+      inp.required = isCustom;
+    }
+
+    function onEditKategoriChange() {
+      const val = document.getElementById("edit-trx-kategori").value;
+      const box = document.getElementById("edit-box-kategori-custom");
+      const inp = document.getElementById("edit-trx-kategori-custom");
+      const isCustom = val === "CUSTOM";
+      box.classList.toggle("hidden", !isCustom);
+      inp.required = isCustom;
+    }
+
+    function handleEditReceiptPreview(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      editReceiptFile = file;
+      document.getElementById("edit-receipt-file-label").textContent = `Foto baru siap diunggah: ${file.name}`;
+      const currentBox = document.getElementById("edit-receipt-current-box");
+      const currentImg = document.getElementById("edit-receipt-current-img");
+      currentImg.src = URL.createObjectURL(file);
+      currentBox.classList.remove("hidden");
+    }
+
+    async function submitEditTransaksi(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById("edit-trx-id").value;
+      const existing = stateTransaksi.find(t => String(t.id) === String(id));
+      if (!existing) return;
+
+      const btn = document.getElementById("btn-update-trx");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan Perubahan...";
+
+      try {
+        let urlNota = existing.url_bukti_nota || null;
+        if (editReceiptFile) {
+          urlNota = await uploadFileToSupabase(editReceiptFile, "nota");
+        }
+
+        const sumberSelect = document.getElementById("edit-trx-sumber").value;
+        const sumberFinal = sumberSelect === "CUSTOM"
+          ? (document.getElementById("edit-trx-sumber-custom").value.trim() || "Sumber Lainnya")
+          : sumberSelect;
+
+        const katSelect = document.getElementById("edit-trx-kategori").value;
+        const katFinal = katSelect === "CUSTOM"
+          ? (document.getElementById("edit-trx-kategori-custom").value.trim() || "Kategori Lainnya")
+          : katSelect;
+
+        const updatePayload = {
+          tanggal_nota: document.getElementById("edit-trx-tanggal").value,
+          jenis_arus: document.getElementById("edit-trx-jenis").value,
+          sumber_dana: sumberFinal,
+          kategori: katFinal,
+          nama_proker: document.getElementById("edit-trx-proker").value.trim() || "Operasional Umum",
+          nominal: Number(document.getElementById("edit-trx-nominal").value),
+          keterangan: document.getElementById("edit-trx-keterangan").value.trim(),
+          url_bukti_nota: urlNota
+        };
+
+        const { error } = await sb.from("transaksi").update(updatePayload).eq("id", id);
+        if (error) throw error;
+
+        closeEditTrxModal();
+        await loadAllData();
+      } catch (err) {
+        alert("Gagal memperbarui transaksi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan";
+      }
+    }
+
+    async function deleteTransaksi(id) {
+      if (!isAdmin || !confirm("Hapus transaksi ini dari Buku Kas?")) return;
+      await sb.from("transaksi").delete().eq("id", id);
+      await loadAllData();
+    }
+
+    // --- FITUR KAS 20K ---
+    async function handleScanTransfer(event) {
+      const file = event.target.files[0];
+      if (!file || !isAdmin) return;
+      const statusEl = document.getElementById("tf-scan-status");
+      statusEl.className = "text-[11px] text-hmriBlue font-bold mt-1";
+      statusEl.textContent = "Mengompresi & membaca bukti transfer...";
+
+      try {
+        const compressed = await compressImageForAI(file);
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: compressed.base64,
+            mimeType: compressed.mimeType,
+            mode: "transfer_kas",
+            members: stateAnggota.map(a => a.nama_lengkap)
+          })
+        });
+
+        const aiData = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(aiData.error || `Gagal terhubung ke AI (${res.status}).`);
+
+        const rawMatch = (aiData.nama_anggota_cocok || "").toLowerCase().trim();
+        let matched = stateAnggota.find(a =>
+          rawMatch && (
+            a.nama_lengkap.toLowerCase().includes(rawMatch) ||
+            rawMatch.includes(a.nama_lengkap.toLowerCase())
+          )
+        );
+
+        if (!matched && rawMatch) {
+          const tokens = rawMatch.split(/\s+/).filter(w => w.length >= 4);
+          matched = stateAnggota.find(a => tokens.some(tok => a.nama_lengkap.toLowerCase().includes(tok)));
+        }
+
+        if (!matched) {
+          statusEl.className = "text-[11px] text-hmriOrange font-bold mt-1";
+          statusEl.textContent = `Pengirim terbaca "${aiData.nama_pengirim_asli || '-'}", belum cocok nama pengurus. Gunakan input '1'.`;
+          return;
+        }
+
+        const bulan = document.getElementById("kas-bulan-select").value;
+        const urlTf = await uploadFileToSupabase(file, "tf");
+        await simpanIuranLunas(matched, bulan, "Auto-TF", aiData.metode_bank || "Transfer", urlTf, aiData.tanggal_transfer);
+        statusEl.className = "text-[11px] text-emerald-700 font-extrabold mt-1";
+        statusEl.textContent = `SUKSES: ${matched.nama_lengkap} otomatis LUNAS!`;
+      } catch (err) {
+        statusEl.className = "text-[11px] text-hmriOrange font-bold mt-1";
+        statusEl.textContent = err.message;
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function handleCashKeyInput(inputEl, anggotaId) {
+      if (inputEl.value.trim() === "1") {
+        const anggota = stateAnggota.find(a => a.id === anggotaId);
+        const bulan = document.getElementById("kas-bulan-select").value;
+        inputEl.disabled = true;
+        simpanIuranLunas(anggota, bulan, "Tunai", "Cash", null, null);
+      }
+    }
+
+    async function simpanIuranLunas(anggota, bulanTahun, metode, detailBank, urlBukti, tglBayar) {
+      if (!isAdmin || !anggota) return;
+      try {
+        const tanggal = (tglBayar && /^\d{4}-\d{2}-\d{2}$/.test(tglBayar))
+          ? tglBayar
+          : new Date().toISOString().split("T")[0];
+
+        const { data: iuranRow, error: errIuran } = await sb
+          .from("iuran_kas")
+          .insert([{
+            anggota_id: anggota.id,
+            bulan_tahun: bulanTahun,
+            nominal: 20000,
+            metode_bayar: metode,
+            tanggal_bayar: tanggal,
+            url_bukti_tf: urlBukti
+          }])
+          .select()
+          .single();
+
+        if (errIuran) throw errIuran;
+
+        await sb.from("transaksi").insert([{
+          tanggal_nota: tanggal,
+          jenis_arus: "Pemasukan",
+          sumber_dana: "Kas Mandiri",
+          kategori: "Kas Bulanan Pengurus",
+          nama_proker: "Kas Rutin HMRI",
+          nominal: 20000,
+          keterangan: `Iuran Kas ${BULAN_LABEL[bulanTahun] || bulanTahun} - ${anggota.nama_lengkap} (${metode}${detailBank ? " " + detailBank : ""})`,
+          url_bukti_nota: urlBukti,
+          iuran_kas_id: iuranRow.id
+        }]);
+
+        await loadAllData();
+      } catch (err) {
+        alert("Info: " + err.message);
+        await loadAllData();
+      }
+    }
+
+    async function batalIuranLunas(iuranId, namaAnggota) {
+      if (!isAdmin || !confirm(`Batalkan status lunas kas untuk ${namaAnggota}?`)) return;
+      const { error } = await sb.from("iuran_kas").delete().eq("id", iuranId);
+      if (error) {
+        alert("Gagal membatalkan: " + error.message);
+        return;
+      }
+      await loadAllData();
+    }
+
+    async function sendReminderWA(anggotaId) {
+      const anggota = stateAnggota.find(a => a.id === anggotaId);
+      const bulan = document.getElementById("kas-bulan-select").value;
+      if (!anggota) return;
+
+      let wa = anggota.no_whatsapp;
+      if (!wa) {
+        const inputWa = prompt(`Masukkan nomor WhatsApp ${anggota.nama_lengkap} (contoh: 6281234567890):`);
+        if (!inputWa) return;
+        wa = inputWa.replace(/[^0-9]/g, "");
+        if (wa.startsWith("0")) wa = "62" + wa.slice(1);
+        await sb.from("anggota_hmri").update({ no_whatsapp: wa }).eq("id", anggota.id);
+        anggota.no_whatsapp = wa;
+      }
+
+      const pesan = `Halo ${anggota.nama_lengkap}, pengingat dari Bendahara HMRI periode 2026-2027. Iuran Kas bulan ${BULAN_LABEL[bulan]} (Rp 20.000) belum tercatat. Mohon segera melunasi via TF atau Tunai. Terima kasih!`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, "_blank");
+    }
+
+    function copyListPenunggak() {
+      const bulan = document.getElementById("kas-bulan-select").value;
+      const lunasIds = new Set(stateIuran.filter(i => i.bulan_tahun === bulan).map(i => i.anggota_id));
+      const belum = stateAnggota.filter(a => !lunasIds.has(a.id));
+
+      if (belum.length === 0) {
+        alert("Semua pengurus sudah melunasi kas bulan ini!");
+        return;
+      }
+
+      const daftar = belum.map((a, idx) => `${idx + 1}. ${a.nama_lengkap}`).join("\n");
+      const teks = `*PENGINGAT IURAN KAS HMRI (${BULAN_LABEL[bulan]})*\nNominal: Rp 20.000\n\nDaftar pengurus yang belum tercatat:\n${daftar}\n\nMohon segera konfirmasi ke Bendahara. Terima kasih!`;
+      navigator.clipboard.writeText(teks);
+      alert("Daftar penunggak berhasil disalin! Tinggal Paste di grup WhatsApp HMRI.");
+    }
+
+    function getSourceBadgeClass(sumber) {
+      if (sumber === "Dana Sponsor") return "bg-amber-50 text-hmriOrange border border-amber-200 font-bold px-2 py-0.5 rounded-md";
+      if (sumber === "Dana Kemahasiswaan") return "bg-blue-50 text-hmriBlue border border-blue-200 font-bold px-2 py-0.5 rounded-md";
+      if (sumber === "Dana Badan Usaha") return "bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2 py-0.5 rounded-md";
+      if (sumber === "Saldo Tahun Lalu") return "bg-purple-50 text-purple-700 border border-purple-200 font-bold px-2 py-0.5 rounded-md";
+      return "text-hmriGray font-medium";
+    }
+
+    // --- RENDER SEMUA TAMPILAN ---
+    function renderAll() {
+      let masukMandiri = 0, keluarMandiri = 0;
+      let masukSponsor = 0, keluarSponsor = 0;
+      let masukKampus = 0, keluarKampus = 0;
+      let masukDanusSumber = 0, keluarDanusSumber = 0;
+      let masukTahunLalu = 0, keluarTahunLalu = 0;
+      let masukLain = 0, keluarLain = 0;
+
+      let inKas = 0, inSponsorKat = 0, inDanus = 0, inSaldoLaluLain = 0;
+      let outDanus = 0, outAtk = 0, outProker = 0;
+
+      stateTransaksi.forEach(t => {
+        const nom = Number(t.nominal || 0);
+        const sbr = (t.sumber_dana || "Kas Mandiri").trim();
+
+        if (t.jenis_arus === "Pemasukan") {
+          if (sbr === "Kas Mandiri") masukMandiri += nom;
+          else if (sbr === "Dana Sponsor") masukSponsor += nom;
+          else if (sbr === "Dana Kemahasiswaan") masukKampus += nom;
+          else if (sbr === "Dana Badan Usaha") masukDanusSumber += nom;
+          else if (sbr === "Saldo Tahun Lalu") masukTahunLalu += nom;
+          else masukLain += nom;
+
+          if (t.kategori === "Kas Bulanan Pengurus") inKas += nom;
+          else if (t.kategori === "Dana Sponsor / Kemitraan" || sbr === "Dana Sponsor") inSponsorKat += nom;
+          else if (t.kategori === "Dana Badan Usaha" || sbr === "Dana Badan Usaha") inDanus += nom;
+          else if (sbr !== "Dana Kemahasiswaan") inSaldoLaluLain += nom;
+        } else {
+          if (sbr === "Kas Mandiri") keluarMandiri += nom;
+          else if (sbr === "Dana Sponsor") keluarSponsor += nom;
+          else if (sbr === "Dana Kemahasiswaan") keluarKampus += nom;
+          else if (sbr === "Dana Badan Usaha") keluarDanusSumber += nom;
+          else if (sbr === "Saldo Tahun Lalu") keluarTahunLalu += nom;
+          else keluarLain += nom;
+
+          if (t.kategori === "Modal Badan Usaha") outDanus += nom;
+          else if (t.kategori === "Kesekretariatan & ATK") outAtk += nom;
+          else outProker += nom;
+        }
+      });
+
+      const saldoMandiri = masukMandiri - keluarMandiri;
+      const saldoSponsor = masukSponsor - keluarSponsor;
+      const saldoKampus = masukKampus - keluarKampus;
+      const saldoDanus = masukDanusSumber - keluarDanusSumber;
+      const saldoTahunLalu = masukTahunLalu - keluarTahunLalu;
+      const saldoLain = masukLain - keluarLain;
+      const totalSaldo = saldoMandiri + saldoSponsor + saldoKampus + saldoDanus + saldoTahunLalu + saldoLain;
+
+      const totalMasuk = masukMandiri + masukSponsor + masukKampus + masukDanusSumber + masukTahunLalu + masukLain;
+      const totalKeluar = keluarMandiri + keluarSponsor + keluarKampus + keluarDanusSumber + keluarTahunLalu + keluarLain;
+
+      animateCountUp("kpi-total-saldo", totalSaldo);
+      animateCountUp("kpi-total-masuk", totalMasuk);
+      animateCountUp("kpi-total-keluar", totalKeluar);
+
+      document.getElementById("kpi-saldo-mandiri").textContent = formatRp(saldoMandiri);
+      document.getElementById("kpi-saldo-sponsor").textContent = formatRp(saldoSponsor);
+      document.getElementById("kpi-saldo-kampus").textContent = formatRp(saldoKampus);
+      document.getElementById("kpi-saldo-danus").textContent = formatRp(saldoDanus);
+      document.getElementById("kpi-saldo-tahunlalu").textContent = formatRp(saldoTahunLalu);
+      document.getElementById("row-saldo-lainnya").classList.toggle("hidden", saldoLain === 0);
+      document.getElementById("kpi-saldo-lainnya").textContent = formatRp(saldoLain);
+
+      document.getElementById("kpi-in-kas").textContent = formatRp(inKas);
+      document.getElementById("kpi-in-sponsor").textContent = formatRp(inSponsorKat);
+      document.getElementById("kpi-in-sponsor-awal").textContent = formatRp(inSaldoLaluLain);
+      document.getElementById("kpi-in-danus").textContent = formatRp(inDanus);
+      document.getElementById("kpi-in-kampus").textContent = formatRp(masukKampus);
+
+      document.getElementById("kpi-out-danus").textContent = formatRp(outDanus);
+      document.getElementById("kpi-out-atk").textContent = formatRp(outAtk);
+      document.getElementById("kpi-out-proker").textContent = formatRp(outProker);
+
+      const dashBody = document.getElementById("tbody-dashboard-trx");
+      dashBody.innerHTML = stateTransaksi.slice(0, 7).map(t => `
+        <tr class="hover:bg-slate-50/90 transition-colors">
+          <td class="py-3 px-3 whitespace-nowrap font-medium text-hmriGray">${t.tanggal_nota}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${t.keterangan}</td>
+          <td class="py-3 px-3"><span class="bg-slate-100 text-hmriGray font-semibold px-2.5 py-0.5 rounded-md">${t.kategori}</span></td>
+          <td class="py-3 px-3"><span class="${getSourceBadgeClass(t.sumber_dana)}">${t.sumber_dana}</span></td>
+          <td class="py-3 px-3 font-extrabold ${t.jenis_arus === 'Pemasukan' ? 'text-hmriBlue' : 'text-hmriOrange'}">
+            ${t.jenis_arus === 'Pemasukan' ? '+' : '-'} ${formatRp(t.nominal)}
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${t.url_bukti_nota
+              ? `<button onclick="openNotaModal('${t.url_bukti_nota}', '${t.keterangan.replace(/'/g, "")}')" class="text-hmriBlue hover:underline font-bold">Lihat Nota</button>`
+              : `<span class="text-slate-400">-</span>`}
+          </td>
+          <td class="py-3 px-3 text-center admin-col ${isAdmin ? '' : 'hidden'}">
+            <button onclick="openEditTrxModal('${t.id}')" class="text-hmriBlue hover:underline font-bold">Edit</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-hmriGray">Belum ada transaksi tercatat.</td></tr>`;
+
+      const q = (document.getElementById("filter-search")?.value || "").toLowerCase();
+      const fJenis = document.getElementById("filter-jenis")?.value || "ALL";
+      const fSumber = document.getElementById("filter-sumber")?.value || "ALL";
+
+      const filteredTrx = stateTransaksi.filter(t => {
+        const matchQ = t.keterangan.toLowerCase().includes(q) || t.kategori.toLowerCase().includes(q) || (t.sumber_dana || "").toLowerCase().includes(q);
+        const matchJ = fJenis === "ALL" || t.jenis_arus === fJenis;
+        const matchS = fSumber === "ALL" || t.sumber_dana === fSumber;
+        return matchQ && matchJ && matchS;
+      });
+
+      document.getElementById("tbody-full-trx").innerHTML = filteredTrx.map((t, i) => `
+        <tr class="hover:bg-slate-50/90 transition-colors">
+          <td class="py-3 px-3 font-semibold text-hmriGray">${i + 1}</td>
+          <td class="py-3 px-3 whitespace-nowrap text-hmriGray">${t.tanggal_nota}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${t.keterangan}</td>
+          <td class="py-3 px-3"><span class="bg-slate-100 text-hmriGray font-semibold px-2 py-0.5 rounded">${t.kategori}</span></td>
+          <td class="py-3 px-3"><span class="${getSourceBadgeClass(t.sumber_dana)}">${t.sumber_dana}</span></td>
+          <td class="py-3 px-3 font-extrabold ${t.jenis_arus === 'Pemasukan' ? 'text-hmriBlue' : 'text-hmriOrange'}">
+            ${t.jenis_arus === 'Pemasukan' ? '+' : '-'} ${formatRp(t.nominal)}
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${t.url_bukti_nota
+              ? `<button onclick="openNotaModal('${t.url_bukti_nota}', '${t.keterangan.replace(/'/g, "")}')" class="text-hmriBlue hover:underline font-bold">Lihat Nota</button>`
+              : `<span class="text-slate-400">-</span>`}
+          </td>
+          <td class="py-3 px-3 text-center admin-col ${isAdmin ? '' : 'hidden'}">
+            <div class="flex items-center justify-center gap-2.5">
+              <button onclick="openEditTrxModal('${t.id}')" class="text-hmriBlue hover:underline font-bold">Edit</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="deleteTransaksi('${t.id}')" class="text-red-600 hover:underline font-bold">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-hmriGray">Tidak ada transaksi yang sesuai filter.</td></tr>`;
+
+      document.getElementById("kampus-cair").textContent = formatRp(masukKampus);
+      document.getElementById("kampus-pakai").textContent = formatRp(keluarKampus);
+      document.getElementById("kampus-sisa").textContent = formatRp(saldoKampus);
+
+      const trxKampus = stateTransaksi.filter(t => t.sumber_dana === "Dana Kemahasiswaan");
+      document.getElementById("tbody-kampus").innerHTML = trxKampus.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 text-hmriGray">${t.tanggal_nota}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${t.nama_proker}</td>
+          <td class="py-3 px-3">${t.keterangan}</td>
+          <td class="py-3 px-3">${t.jenis_arus}</td>
+          <td class="py-3 px-3 font-extrabold ${t.jenis_arus === 'Pemasukan' ? 'text-hmriBlue' : 'text-hmriOrange'}">${formatRp(t.nominal)}</td>
+          <td class="py-3 px-3 text-center">${t.url_bukti_nota ? `<button onclick="openNotaModal('${t.url_bukti_nota}', '${t.keterangan.replace(/'/g, "")}')" class="text-hmriBlue font-bold underline">Nota</button>` : '-'}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-5 text-center text-hmriGray">Dana kemahasiswaan belum dicatat / belum cair.</td></tr>`;
+
+      const trxDanus = stateTransaksi.filter(t =>
+        t.sumber_dana === "Dana Badan Usaha" ||
+        t.kategori === "Dana Badan Usaha" ||
+        t.kategori === "Modal Badan Usaha"
+      );
+      const danusTotalMasuk = trxDanus.filter(t => t.jenis_arus === "Pemasukan").reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const danusTotalKeluar = trxDanus.filter(t => t.jenis_arus === "Pengeluaran").reduce((s, t) => s + Number(t.nominal || 0), 0);
+
+      document.getElementById("danus-omzet").textContent = formatRp(danusTotalMasuk);
+      document.getElementById("danus-modal").textContent = formatRp(danusTotalKeluar);
+      document.getElementById("danus-laba").textContent = formatRp(danusTotalMasuk - danusTotalKeluar);
+
+      document.getElementById("tbody-danus").innerHTML = trxDanus.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-3 text-hmriGray">${t.tanggal_nota}</td>
+          <td class="py-3 px-3 font-semibold">${t.sumber_dana} • ${t.kategori}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${t.keterangan}</td>
+          <td class="py-3 px-3">${t.jenis_arus}</td>
+          <td class="py-3 px-3 font-extrabold ${t.jenis_arus === 'Pemasukan' ? 'text-hmriBlue' : 'text-hmriOrange'}">${formatRp(t.nominal)}</td>
+          <td class="py-3 px-3 text-center">${t.url_bukti_nota ? `<button onclick="openNotaModal('${t.url_bukti_nota}', '${t.keterangan.replace(/'/g, "")}')" class="text-hmriBlue font-bold underline">Nota</button>` : '-'}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-5 text-center text-hmriGray">Belum ada transaksi Badan Usaha.</td></tr>`;
+
+      renderKas20k();
+      renderLpjSection();
+      renderCharts(outProker, outAtk, outDanus);
+    }
+
+    // --- RENDER HALAMAN LPJ BULANAN + THUMBNAIL KUITANSI + TEKS WHATSAPP ---
+    function renderLpjSection() {
+      const selectedPeriod = document.getElementById("lpj-bulan-select")?.value || "2026-12";
+      const showImages = document.getElementById("lpj-show-images")?.checked ?? true;
+      const isAll = selectedPeriod === "ALL";
+      const labelPeriode = isAll ? "Periode 2026–2027 (Kumulatif)" : `Bulan ${BULAN_LABEL[selectedPeriod] || selectedPeriod}`;
+
+      document.getElementById("lpj-periode-title").textContent = labelPeriode;
+      const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("lpj-print-date").textContent = `Dicetak: ${tglCetak}`;
+      document.getElementById("lpj-sign-date").textContent = `Gresik, ${tglCetak}`;
+      document.getElementById("lpj-table-heading").textContent = `II. Rincian Transaksi Pemasukan & Pengeluaran (${labelPeriode})`;
+
+      let saldoAwal = 0;
+      if (!isAll) {
+        stateTransaksi.forEach(t => {
+          if ((t.tanggal_nota || "") < `${selectedPeriod}-01`) {
+            const nom = Number(t.nominal || 0);
+            saldoAwal += t.jenis_arus === "Pemasukan" ? nom : -nom;
+          }
+        });
+      }
+
+      const periodTrx = (isAll
+        ? [...stateTransaksi]
+        : stateTransaksi.filter(t => (t.tanggal_nota || "").startsWith(selectedPeriod))
+      ).sort((a, b) => (a.tanggal_nota || "").localeCompare(b.tanggal_nota || ""));
+
+      let masukPeriode = 0, keluarPeriode = 0;
+      let pKas = 0, pSponsor = 0, pDanus = 0, pKampus = 0, pLain = 0;
+      const keluarBySource = {};
+
+      periodTrx.forEach(t => {
+        const nom = Number(t.nominal || 0);
+        const sbr = (t.sumber_dana || "Kas Mandiri").trim();
+        if (t.jenis_arus === "Pemasukan") {
+          masukPeriode += nom;
+          if (t.kategori === "Kas Bulanan Pengurus") pKas += nom;
+          else if (t.kategori === "Dana Sponsor / Kemitraan" || sbr === "Dana Sponsor") pSponsor += nom;
+          else if (t.kategori === "Dana Badan Usaha" || sbr === "Dana Badan Usaha") pDanus += nom;
+          else if (sbr === "Dana Kemahasiswaan") pKampus += nom;
+          else pLain += nom;
+        } else {
+          keluarPeriode += nom;
+          keluarBySource[sbr] = (keluarBySource[sbr] || 0) + nom;
+        }
+      });
+      const saldoAkhir = saldoAwal + masukPeriode - keluarPeriode;
+
+      document.getElementById("lpj-summary-box").innerHTML = `
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+          <p class="text-[11px] font-bold text-hmriGray">${isAll ? "Saldo Awal Kepengurusan" : "Saldo Awal Bulan"}</p>
+          <p class="text-base font-extrabold text-hmriSlate mt-1">${formatRp(saldoAwal)}</p>
+        </div>
+        <div class="p-3.5 bg-hmriBlueLight/70 rounded-xl border border-blue-200">
+          <p class="text-[11px] font-bold text-hmriBlue">Pemasukan (${isAll ? "Total" : BULAN_LABEL[selectedPeriod]})</p>
+          <p class="text-base font-extrabold text-hmriBlue mt-1">+ ${formatRp(masukPeriode)}</p>
+        </div>
+        <div class="p-3.5 bg-orange-50 rounded-xl border border-orange-200">
+          <p class="text-[11px] font-bold text-hmriOrange">Pengeluaran (${isAll ? "Total" : BULAN_LABEL[selectedPeriod]})</p>
+          <p class="text-base font-extrabold text-hmriOrange mt-1">- ${formatRp(keluarPeriode)}</p>
+        </div>
+        <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
+          <p class="text-[11px] font-bold text-emerald-800">Saldo Akhir (${isAll ? "Saat Ini" : BULAN_LABEL[selectedPeriod]})</p>
+          <p class="text-base font-extrabold text-emerald-700 mt-1">${formatRp(saldoAkhir)}</p>
+        </div>
+      `;
+
+      const totalAnggota = stateAnggota.length || 32;
+      let kasStatusLine = "";
+      if (isAll) {
+        const totalIuranAll = stateIuran.length * 20000;
+        kasStatusLine = `${stateIuran.length} Transaksi Lunas (${formatRp(totalIuranAll)})`;
+        document.getElementById("lpj-kas20k-box").innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-hmriSlate">Rekap Akumulasi Iuran Kas Rutin (20K):</span>
+            <span class="font-extrabold text-hmriBlue">${kasStatusLine}</span>
+          </div>
+        `;
+      } else {
+        const iuranBulanIni = stateIuran.filter(i => i.bulan_tahun === selectedPeriod);
+        const lunas = iuranBulanIni.length;
+        const belum = Math.max(0, totalAnggota - lunas);
+        kasStatusLine = `${lunas}/${totalAnggota} Pengurus Lunas (${formatRp(lunas * 20000)}) | Belum Bayar: ${belum} orang (${formatRp(belum * 20000)})`;
+        document.getElementById("lpj-kas20k-box").innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-hmriSlate">Status Iuran Kas Rutin 20K (${BULAN_LABEL[selectedPeriod]}):</span>
+            <span class="font-bold text-hmriBlue">
+              ${lunas} / ${totalAnggota} Pengurus Lunas (${formatRp(lunas * 20000)}) •
+              <span class="text-hmriOrange">${belum} Belum Bayar (${formatRp(belum * 20000)})</span>
+            </span>
+          </div>
+        `;
+      }
+
+      document.getElementById("tbody-lpj-trx").innerHTML = periodTrx.map((t, idx) => `
+        <tr>
+          <td class="py-2.5 px-3 text-hmriGray font-semibold">${idx + 1}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-hmriGray">${t.tanggal_nota}</td>
+          <td class="py-2.5 px-3">
+            <p class="font-bold text-hmriBlue text-[11px]">${t.sumber_dana}</p>
+            <p class="text-hmriGray text-[11px]">${t.kategori}</p>
+          </td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${t.keterangan}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-hmriBlue whitespace-nowrap">${t.jenis_arus === "Pemasukan" ? formatRp(t.nominal) : "-"}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-hmriOrange whitespace-nowrap">${t.jenis_arus === "Pengeluaran" ? formatRp(t.nominal) : "-"}</td>
+          <td class="py-2.5 px-3 text-center">
+            ${t.url_bukti_nota
+              ? (showImages
+                  ? `<div onclick="openNotaModal('${t.url_bukti_nota}', 'Kuitansi #${idx + 1} - ${t.keterangan.replace(/'/g, "")}')" class="inline-flex flex-col items-center cursor-pointer group">
+                      <img src="${t.url_bukti_nota}" alt="Kuitansi #${idx + 1}" class="w-12 h-12 object-cover rounded-lg border border-slate-300 shadow-2xs group-hover:scale-110 transition-transform" />
+                      <span class="text-[9px] font-bold text-emerald-700 mt-0.5">Kuitansi #${idx + 1}</span>
+                    </div>`
+                  : `<span class="text-emerald-700 font-bold text-[11px]">Ada Nota</span>`)
+              : `<span class="text-slate-400 text-[11px]">Manual</span>`}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-hmriGray">Belum ada transaksi tercatat pada ${labelPeriode}.</td></tr>`;
+
+      document.getElementById("tfoot-lpj-trx").innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-3 text-right uppercase text-hmriSlate">Total Mutasi ${labelPeriode}:</td>
+          <td class="py-3 px-3 text-right text-hmriBlue whitespace-nowrap">${formatRp(masukPeriode)}</td>
+          <td class="py-3 px-3 text-right text-hmriOrange whitespace-nowrap">${formatRp(keluarPeriode)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      const withReceipts = periodTrx
+        .map((t, idx) => ({ ...t, nomorUrut: idx + 1 }))
+        .filter(t => !!t.url_bukti_nota);
+
+      const gallerySec = document.getElementById("lpj-receipts-gallery-section");
+      const galleryGrid = document.getElementById("lpj-receipts-grid");
+
+      if (showImages && withReceipts.length > 0) {
+        gallerySec.classList.remove("hidden");
+        galleryGrid.innerHTML = withReceipts.map(t => `
+          <div onclick="openNotaModal('${t.url_bukti_nota}', 'Kuitansi #${t.nomorUrut} - ${t.keterangan.replace(/'/g, "")}')" class="border border-slate-200 rounded-xl p-2 bg-slate-50 cursor-pointer hover:border-hmriBlue transition">
+            <img src="${t.url_bukti_nota}" alt="Nota #${t.nomorUrut}" class="w-full h-28 object-cover rounded-lg border border-slate-200 bg-white" />
+            <div class="mt-1.5 text-[10px] leading-tight">
+              <p class="font-extrabold text-hmriBlue">Lampiran #${t.nomorUrut} • ${t.tanggal_nota}</p>
+              <p class="font-bold text-slate-800 truncate">${t.keterangan}</p>
+              <p class="font-extrabold ${t.jenis_arus === 'Pemasukan' ? 'text-hmriBlue' : 'text-hmriOrange'}">${formatRp(t.nominal)}</p>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        gallerySec.classList.add("hidden");
+        galleryGrid.innerHTML = "";
+      }
+
+      const rincianMasukLines = [];
+      if (pKas > 0) rincianMasukLines.push(`  • Iuran Kas Rutin (20K): ${formatRp(pKas)}`);
+      if (pSponsor > 0) rincianMasukLines.push(`  • Dana Sponsor / Kemitraan: ${formatRp(pSponsor)}`);
+      if (pDanus > 0) rincianMasukLines.push(`  • Badan Usaha (Danus): ${formatRp(pDanus)}`);
+      if (pKampus > 0) rincianMasukLines.push(`  • Dana Kemahasiswaan: ${formatRp(pKampus)}`);
+      if (pLain > 0) rincianMasukLines.push(`  • Saldo Tahun Lalu / Pemasukan Lainnya: ${formatRp(pLain)}`);
+      if (rincianMasukLines.length === 0) rincianMasukLines.push(`  • Belum ada pemasukan tercatat`);
+
+      const rincianKeluarLines = Object.entries(keluarBySource).map(
+        ([sumber, total]) => `  • Pengeluaran dari ${sumber}: ${formatRp(total)}`
+      );
+      if (rincianKeluarLines.length === 0) rincianKeluarLines.push(`  • Belum ada pengeluaran tercatat`);
+
+      const waTemplate = `*LAPORAN TRANSPARANSI KEUANGAN (LPJ) HMRI 2026–2027*
+*Periode: ${labelPeriode}*
+
+Assalamu'alaikum Wr. Wb. / Salam sejahtera rekan-rekan pengurus Himpunan Mahasiswa Rekayasa Industri,
+
+Berikut kami sampaikan rekapitulasi laporan keuangan bulanan HMRI beserta lampiran bukti kuitansi (terlampir pada dokumen PDF LPJ):
+
+*1. RINGKASAN ARUS KAS (${labelPeriode.toUpperCase()})*
+• Saldo Awal: *${formatRp(saldoAwal)}*
+• Total Pemasukan: *+ ${formatRp(masukPeriode)}*
+${rincianMasukLines.join("\n")}
+• Total Pengeluaran: *- ${formatRp(keluarPeriode)}*
+${rincianKeluarLines.join("\n")}
+• *Saldo Akhir Kas: ${formatRp(saldoAkhir)}*
+
+*2. STATUS IURAN KAS RUTIN (Rp 20.000)*
+• ${kasStatusLine}
+
+Seluruh rincian mutasi transaksi, foto kuitansi, dan status pembayaran masing-masing anggota juga dapat dipantau secara langsung (_real-time_) melalui portal keuangan resmi HMRI:
+🔗 ${window.location.origin}
+
+Apabila ada pertanyaan atau konfirmasi terkait pencatatan keuangan bulan ini, silakan hubungi Bendahara. Terima kasih atas kerja samanya!`;
+
+      const waArea = document.getElementById("lpj-wa-text");
+      if (waArea) waArea.value = waTemplate;
+    }
+
+    function handlePrintLpj() {
+      renderLpjSection();
+      document.getElementById("lpj-download-alert").classList.remove("hidden");
+      window.print();
+    }
+
+    function copyLpjWaText() {
+      const waArea = document.getElementById("lpj-wa-text");
+      if (!waArea) return;
+      navigator.clipboard.writeText(waArea.value);
+      const btn = document.getElementById("btn-copy-lpj-wa");
+      const oldText = btn.textContent;
+      btn.textContent = "Teks Berhasil Disalin! ✓";
+      setTimeout(() => { btn.textContent = oldText; }, 2500);
+    }
+
+    function renderKas20k() {
+      const bulan = document.getElementById("kas-bulan-select").value;
+      const elPublic = document.getElementById("kas-search-public");
+      const elMember = document.getElementById("kas-search-member");
+      if (document.activeElement === elPublic && elMember) elMember.value = elPublic.value;
+      if (document.activeElement === elMember && elPublic) elPublic.value = elMember.value;
+      const searchQ = (elPublic?.value || elMember?.value || "").trim().toLowerCase();
+
+      const iuranBulan = stateIuran.filter(i => i.bulan_tahun === bulan);
+      const mapIuran = new Map(iuranBulan.map(i => [i.anggota_id, i]));
+
+      const totalAnggota = stateAnggota.length || 32;
+      const lunasCount = iuranBulan.length;
+      const belumCount = Math.max(0, totalAnggota - lunasCount);
+      const tfCount = iuranBulan.filter(i => i.metode_bayar === "Auto-TF").length;
+      const cashCount = iuranBulan.filter(i => i.metode_bayar === "Tunai").length;
+
+      document.getElementById("nav-kas-pill").textContent = `${lunasCount}/${totalAnggota}`;
+      document.getElementById("kas-stat-terkumpul").textContent = formatRp(lunasCount * 20000);
+      document.getElementById("kas-stat-rasio").textContent = `${lunasCount} / ${totalAnggota} Anggota Lunas`;
+      document.getElementById("kas-stat-tunggakan").textContent = formatRp(belumCount * 20000);
+      document.getElementById("kas-stat-belum-count").textContent = `${belumCount} Anggota Perlu Reminder`;
+      document.getElementById("kas-stat-tf").textContent = tfCount;
+      document.getElementById("kas-stat-cash").textContent = cashCount;
+      document.getElementById("reminder-badge-count").textContent = `${belumCount} Orang`;
+
+      const filteredAnggota = stateAnggota.filter(a =>
+        a.nama_lengkap.toLowerCase().includes(searchQ) ||
+        String(a.no_urut).includes(searchQ)
+      );
+
+      document.getElementById("tbody-kas20k").innerHTML = filteredAnggota.map(a => {
+        const bayar = mapIuran.get(a.id);
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-2 font-bold text-hmriGray">${a.no_urut}</td>
+            <td class="py-2.5 px-2 font-bold text-slate-800">${a.nama_lengkap}</td>
+            <td class="py-2.5 px-2 text-hmriGray">${bayar ? bayar.metode_bayar : "-"}</td>
+            <td class="py-2.5 px-2 text-hmriGray">${bayar ? bayar.tanggal_bayar : "-"}</td>
+            <td class="py-2.5 px-2 font-extrabold ${bayar ? 'text-hmriBlue' : 'text-slate-400'}">${bayar ? 'Rp 20.000' : 'Rp 0'}</td>
+            <td class="py-2.5 px-2">
+              ${bayar
+                ? `<span class="bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[11px]">LUNAS</span>`
+                : `<span class="bg-orange-100 text-hmriOrange font-extrabold px-2.5 py-0.5 rounded-full text-[11px]">BELUM BAYAR</span>`}
+            </td>
+            <td class="py-2.5 px-2 text-center">
+              ${bayar
+                ? `<div class="flex items-center justify-center gap-2">
+                    ${bayar.url_bukti_tf
+                      ? `<button onclick="openNotaModal('${bayar.url_bukti_tf}', 'Bukti TF ${a.nama_lengkap}')" class="text-hmriBlue underline font-bold">Lihat Bukti</button>`
+                      : `<span class="text-hmriGray font-medium">Tunai</span>`}
+                    ${isAdmin
+                      ? `<button onclick="batalIuranLunas('${bayar.id}', '${a.nama_lengkap.replace(/'/g, "")}')" class="text-red-600 hover:underline font-bold text-[11px]">(Batal)</button>`
+                      : ``}
+                  </div>`
+                : (isAdmin
+                    ? `<input type="text" maxlength="1" placeholder="Ketik 1" oninput="handleCashKeyInput(this, '${a.id}')" class="w-16 text-center border border-hmriBlue/40 focus:border-hmriBlue focus:outline-none rounded-lg px-1.5 py-1 font-extrabold text-hmriBlue" />`
+                    : `<span class="text-slate-400">-</span>`)}
+            </td>
+            <td class="py-2.5 px-2 text-center admin-col ${isAdmin ? '' : 'hidden'}">
+              ${bayar
+                ? `<span class="text-slate-400 text-[11px]">Sudah Bayar</span>`
+                : `<button onclick="sendReminderWA('${a.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shadow-xs transition">Reminder WA</button>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const penunggak = stateAnggota.filter(a => !mapIuran.has(a.id));
+      document.getElementById("list-belum-bayar").innerHTML = penunggak.map(a => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs">
+          <span class="font-bold text-slate-700 truncate pr-2">${a.no_urut}. ${a.nama_lengkap}</span>
+          <button onclick="sendReminderWA('${a.id}')" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition">Kirim WA</button>
+        </div>
+      `).join("") || `<p class="text-xs text-emerald-700 font-bold">Semua anggota sudah lunas bulan ini!</p>`;
+    }
+
+    function setCashflowChartType(type) {
+      cashflowChartType = type;
+      document.getElementById("btn-chart-bar").className = type === "bar"
+        ? "px-2.5 py-1 rounded-md bg-white text-hmriBlue shadow-sm transition"
+        : "px-2.5 py-1 rounded-md text-hmriGray hover:text-hmriBlue transition";
+      document.getElementById("btn-chart-line").className = type === "line"
+        ? "px-2.5 py-1 rounded-md bg-white text-hmriBlue shadow-sm transition"
+        : "px-2.5 py-1 rounded-md text-hmriGray hover:text-hmriBlue transition";
+      renderAll();
+    }
+
+    function renderCharts(outProker, outAtk, outDanus) {
+      const ctxBar = document.getElementById("chart-bar");
+      const ctxDonut = document.getElementById("chart-donut");
+      if (!ctxBar || !ctxDonut) return;
+
+      const months = ["2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04"];
+      const labels = ["Nov 26", "Des 26", "Jan 27", "Feb 27", "Mar 27", "Apr 27"];
+      const dataIn = months.map(m => stateTransaksi.filter(t => t.jenis_arus === "Pemasukan" && t.tanggal_nota?.startsWith(m)).reduce((s, t) => s + Number(t.nominal), 0));
+      const dataOut = months.map(m => stateTransaksi.filter(t => t.jenis_arus === "Pengeluaran" && t.tanggal_nota?.startsWith(m)).reduce((s, t) => s + Number(t.nominal), 0));
+
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(ctxBar, {
+        type: cashflowChartType,
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Pemasukan",
+              data: dataIn,
+              backgroundColor: cashflowChartType === "line" ? "rgba(8, 75, 154, 0.14)" : "#084B9A",
+              borderColor: "#084B9A",
+              borderWidth: 2.5,
+              borderRadius: 6,
+              tension: 0.35,
+              fill: cashflowChartType === "line"
+            },
+            {
+              label: "Pengeluaran",
+              data: dataOut,
+              backgroundColor: cashflowChartType === "line" ? "rgba(245, 130, 13, 0.14)" : "#F5820D",
+              borderColor: "#F5820D",
+              borderWidth: 2.5,
+              borderRadius: 6,
+              tension: 0.35,
+              fill: cashflowChartType === "line"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 950, easing: "easeOutQuart" },
+          plugins: {
+            legend: { labels: { font: { family: "Plus Jakarta Sans", weight: "bold", size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: "#F1F5F9" },
+              ticks: {
+                font: { size: 10 },
+                callback: (val) => val >= 1000000 ? `Rp ${val / 1000000}jt` : `Rp ${val / 1000}rb`
+              }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } }
+          }
+        }
+      });
+
+      const hasExpense = (outProker + outAtk + outDanus) > 0;
+      const donutValues = hasExpense ? [outProker, outAtk, outDanus] : [1, 0, 0];
+
+      if (donutChartInstance) donutChartInstance.destroy();
+      donutChartInstance = new Chart(ctxDonut, {
+        type: "doughnut",
+        data: {
+          labels: ["Proker & Operasional", "ATK & Kesekretariatan", "Modal Badan Usaha"],
+          datasets: [{
+            data: donutValues,
+            backgroundColor: ["#084B9A", "#F5820D", "#5C636A"],
+            borderColor: "#FFFFFF",
+            borderWidth: 3,
+            hoverOffset: 12
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          animation: {
+            animateRotate: true,
+            animateScale: true,
+            duration: 1150,
+            easing: "easeOutQuart"
+          },
+          plugins: {
+            legend: {
+              position: "top",
+              labels: {
+                usePointStyle: true,
+                pointStyle: "rectRounded",
+                padding: 14,
+                font: { family: "Plus Jakarta Sans", weight: "bold", size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (!hasExpense) return " Belum ada pengeluaran tercatat";
+                  const total = outProker + outAtk + outDanus;
+                  const pct = ((ctx.raw / total) * 100).toFixed(1);
+                  return ` ${ctx.label}: ${formatRp(ctx.raw)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function openNotaModal(url, title) {
+      document.getElementById("modal-nota-title").textContent = title || "Bukti Nota";
+      document.getElementById("modal-nota-img").src = url;
+      document.getElementById("modal-nota").classList.remove("hidden");
+    }
+    function closeNotaModal() { document.getElementById("modal-nota").classList.add("hidden"); }
+
+    function exportExcel() {
+      const selectedPeriod = document.getElementById("lpj-bulan-select")?.value || "ALL";
+      const isAll = selectedPeriod === "ALL";
+      const labelFile = isAll ? "Kumulatif_2026-2027" : (BULAN_LABEL[selectedPeriod] || selectedPeriod).replace(/\s+/g, "_");
+
+      const trxExport = (isAll
+        ? [...stateTransaksi]
+        : stateTransaksi.filter(t => (t.tanggal_nota || "").startsWith(selectedPeriod))
+      ).sort((a, b) => (a.tanggal_nota || "").localeCompare(b.tanggal_nota || ""));
+
+      const wb = XLSX.utils.book_new();
+      const wsTrx = XLSX.utils.json_to_sheet(trxExport.map((t, i) => ({
+        No: i + 1,
+        Tanggal: t.tanggal_nota,
+        Jenis: t.jenis_arus,
+        Sumber_Dana: t.sumber_dana,
+        Kategori: t.kategori,
+        Proker: t.nama_proker,
+        Keterangan: t.keterangan,
+        Nominal: Number(t.nominal),
+        Link_Bukti_Kuitansi: t.url_bukti_nota || "Manual"
+      })));
+      XLSX.utils.book_append_sheet(wb, wsTrx, "Buku Kas");
+
+      const bulanKas = isAll ? document.getElementById("kas-bulan-select").value : selectedPeriod;
+      const mapIuran = new Map(stateIuran.filter(i => i.bulan_tahun === bulanKas).map(i => [i.anggota_id, i]));
+      const wsKas = XLSX.utils.json_to_sheet(stateAnggota.map(a => {
+        const b = mapIuran.get(a.id);
+        return {
+          No: a.no_urut,
+          Nama_Pengurus: a.nama_lengkap,
+          Bulan: BULAN_LABEL[bulanKas] || bulanKas,
+          Status: b ? "LUNAS" : "BELUM BAYAR",
+          Metode: b ? b.metode_bayar : "-",
+          Tanggal_Bayar: b ? b.tanggal_bayar : "-",
+          Nominal: b ? 20000 : 0
+        };
+      }));
+      XLSX.utils.book_append_sheet(wb, wsKas, "Iuran Kas 20K");
+
+      XLSX.writeFile(wb, `LPJ_Keuangan_HMRI_${labelFile}.xlsx`);
+
+      renderLpjSection();
+      const alertBox = document.getElementById("lpj-download-alert");
+      if (alertBox) {
+        alertBox.classList.remove("hidden");
+        alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  </script>
+</body>
+</html>
